@@ -1,11 +1,16 @@
 <!DOCTYPE html>
-<html lang="en" class="dark scroll-smooth">
+<html lang="en" class="scroll-smooth dark">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Microtech365 - Modern Enterprise & IT Solutions</title>
-    <!-- Favicon -->
-    <link rel="icon" type="image/png" href="Favicon.png">
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>MICROTECH365 — Next-Gen IT &amp; Enterprise Solutions</title>
+    <meta name="description" content="Microtech365 delivers Microsoft 365 Architecture, Dynamics 365 Engineering, Cybersecurity Management, and Enterprise Productivity Solutions from Paducah, KY, USA and Islamabad, Pakistan." />
+
+    <!-- Fonts: Inter & Space Grotesk for sharp technical hierarchy -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -13,877 +18,1784 @@
             darkMode: 'class',
             theme: {
                 extend: {
-                    colors: {
-                        brand: {
-                            50: '#fffbeeb',
-                            100: '#fef3c7',
-                            400: '#fbbf24',
-                            500: '#f59e0b',
-                            600: '#d97706',
-                            700: '#b45309',
-                            DEFAULT: '#f59e0b',
-                        },
-                        darkbg: {
-                            900: '#0b0f19',
-                            800: '#111827',
-                            700: '#1f2937',
-                            600: '#374151'
-                        }
-                    },
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
+                        display: ['Space Grotesk', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        obsidian: '#020617',
+                        slateDeep: '#0B1120',
+                        cyanElectric: '#f59e0b',
+                        cyanCore: '#d97706',
+                        royal: '#b45309',
+                        cobalt: '#fbbf24',
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'float-slow': 'floatY 7s ease-in-out infinite',
+                        'gradient-x': 'gradientX 8s ease infinite',
+                    },
+                    keyframes: {
+                        floatY: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                        },
+                        gradientX: {
+                            '0%, 100%': { 'background-size': '200% 200%', 'background-position': 'left center' },
+                            '50%': { 'background-size': '200% 200%', 'background-position': 'right center' },
+                        },
                     }
                 }
             }
         }
     </script>
-    <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Lucide Icons CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Three.js CDN -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
     <style>
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: #0b0f19;
-            color: #f3f4f6;
-        }
-        .glow-amber {
-            box-shadow: 0 0 25px -5px rgba(245, 158, 11, 0.3);
-        }
-        .glass-panel {
-            background: rgba(17, 24, 39, 0.75);
-            backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-        }
-        .glass-card {
-            background: rgba(31, 41, 55, 0.5);
-            border: 1px solid rgba(245, 158, 11, 0.15);
-            transition: all 0.3s ease;
-        }
-        .glass-card:hover {
-            border-color: rgba(245, 158, 11, 0.5);
-            transform: translateY(-3px);
-            box-shadow: 0 10px 30px -10px rgba(245, 158, 11, 0.2);
+        /* Core base & overflow protection */
+        html, body {
+            background-color: #020617;
+            color: #F8FAFC;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
         }
 
-        /* 3D Cube (isolated above hero card) */
-        .scene-3d {
-            width: 112px;
-            height: 112px;
-            perspective: 600px;
-        }
-        .cube-3d {
+        /* Background WebGL Canvas */
+        #bg-canvas {
+            position: fixed;
+            inset: 0;
             width: 100%;
             height: 100%;
-            position: relative;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* Hero 3D Gyroscope Container */
+        #hero-3d-canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+            cursor: grab;
+            touch-action: none;
+        }
+        #hero-3d-canvas:active {
+            cursor: grabbing;
+        }
+
+        /* Subtle scanline & ambient radial grid overlay */
+        .ambient-grid {
+            background-image:
+                linear-gradient(to right, rgba(245, 158, 11, 0.04) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(217, 119, 6, 0.04) 1px, transparent 1px);
+            background-size: 56px 56px;
+            mask-image: radial-gradient(ellipse 80% 70% at 50% 20%, #000 35%, transparent 100%);
+            -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 20%, #000 35%, transparent 100%);
+        }
+
+        /* Glassmorphic spatial cards */
+        .glass-card {
+            background: linear-gradient(145deg, rgba(11, 17, 32, 0.78) 0%, rgba(2, 6, 23, 0.65) 100%);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            box-shadow: 0 20px 50px -20px rgba(0, 0, 0, 0.8), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+        }
+        .glass-card:hover {
+            border-color: rgba(245, 158, 11, 0.35);
+            box-shadow: 0 25px 60px -15px rgba(245, 158, 11, 0.15), inset 0 1px 0 0 rgba(245, 158, 11, 0.18);
+        }
+
+        /* 3D Perspective Tilt Card + Dynamic Sheen */
+        .tilt-card {
             transform-style: preserve-3d;
-            animation: spinCube 18s infinite linear;
+            transition: transform 0.18s ease-out, border-color 0.25s ease, box-shadow 0.25s ease;
+            position: relative;
+            overflow: hidden;
         }
-        .cube-face {
+        .tilt-card::before {
+            content: '';
             position: absolute;
-            width: 112px;
-            height: 112px;
-            border: 1.5px solid rgba(245, 158, 11, 0.45);
-            background: rgba(245, 158, 11, 0.06);
-            box-shadow: inset 0 0 18px rgba(245, 158, 11, 0.12);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: rgba(245, 158, 11, 0.75);
-            font-size: 1.4rem;
-            backface-visibility: visible;
+            inset: 0;
+            background: radial-gradient(
+                360px circle at var(--mouse-x, 50%) var(--mouse-y, 50%),
+                rgba(245, 158, 11, 0.14),
+                transparent 60%
+            );
+            opacity: 0;
+            transition: opacity 0.25s ease;
+            pointer-events: none;
+            z-index: 1;
         }
-        .cube-front  { transform: rotateY(  0deg) translateZ(56px); }
-        .cube-back   { transform: rotateY(180deg) translateZ(56px); }
-        .cube-right  { transform: rotateY( 90deg) translateZ(56px); }
-        .cube-left   { transform: rotateY(-90deg) translateZ(56px); }
-        .cube-top    { transform: rotateX( 90deg) translateZ(56px); }
-        .cube-bottom { transform: rotateX(-90deg) translateZ(56px); }
-
-        @keyframes spinCube {
-            from { transform: rotateX(0deg) rotateY(0deg); }
-            to   { transform: rotateX(360deg) rotateY(360deg); }
+        .tilt-card:hover::before {
+            opacity: 1;
+        }
+        .tilt-inner {
+            position: relative;
+            z-index: 2;
+            transform: translateZ(20px);
         }
 
-        @keyframes float3D {
-            0%, 100% { transform: translateY(0px) rotate(0deg); }
-            50%      { transform: translateY(-12px) rotate(3deg); }
+        /* Scroll Reveal Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(28px) scale(0.985);
+            transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
         }
-        .animate-float-3d {
-            animation: float3D 6s ease-in-out infinite;
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0) scale(1);
         }
-        .orb-3d {
+
+        /* Kinetic gradient text */
+        .text-gradient-cyber {
+            background: linear-gradient(90deg, #FFFFFF 0%, #fbbf24 35%, #f59e0b 70%, #d97706 100%);
+            background-size: 220% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: gradientX 7s ease infinite;
+        }
+
+        /* Floating Dock Navigation */
+        .floating-dock {
+            background: rgba(11, 17, 32, 0.72);
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid rgba(245, 158, 11, 0.24);
+            box-shadow: 0 18px 45px rgba(2, 6, 23, 0.85), 0 0 25px rgba(245, 158, 11, 0.08);
+        }
+
+        /* Accordion smooth height */
+        .accordion-content {
+            display: grid;
+            grid-template-rows: 0fr;
+            transition: grid-template-rows 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .accordion-item.open .accordion-content {
+            grid-template-rows: 1fr;
+        }
+        .accordion-inner {
+            overflow: hidden;
+        }
+        .accordion-item.open .accordion-icon {
+            transform: rotate(180deg);
+            color: #f59e0b;
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #020617; }
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, #fbbf24, #d97706);
             border-radius: 9999px;
-            background: radial-gradient(circle at 30% 30%, rgba(251, 191, 36, 0.45), rgba(245, 158, 11, 0.08) 55%, transparent 75%);
-            box-shadow: 0 0 40px rgba(245, 158, 11, 0.2);
         }
     </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between selection:bg-brand-500 selection:text-black">
+<body class="font-sans antialiased selection:bg-cyanElectric/30 selection:text-white">
 
-    <!-- TOP ANNOUNCEMENT / QUICK INFO BAR -->
-    <div class="bg-darkbg-800 border-b border-gray-800 text-xs py-2 px-4">
-        <div class="max-w-7xl mx-auto flex flex-wrap justify-between items-center gap-2 text-gray-400">
-            <div class="flex items-center space-x-6">
-                <span class="flex items-center gap-2">
-                    <i class="fa-solid fa-clock text-brand-500"></i> 
-                    <span>Mon – Sat: 9:00 am – 5:00 pm | Sun: CLOSED</span>
-                </span>
-                <span class="hidden md:flex items-center gap-2">
-                    <i class="fa-solid fa-location-dot text-brand-500"></i>
-                    <span>Paducah, KY, USA | Islamabad, Pakistan</span>
-                </span>
-            </div>
-            <div class="flex items-center space-x-4">
-                <a href="mailto:microtech365official@outlook.com" class="hover:text-brand-500 transition-colors flex items-center gap-1.5">
-                    <i class="fa-solid fa-envelope text-brand-500"></i>
-                    <span>microtech365official@outlook.com</span>
-                </a>
-            </div>
-        </div>
-    </div>
+    <!-- Full-screen Interactive Three.js WebGL Background -->
+    <canvas id="bg-canvas" aria-hidden="true"></canvas>
+    <div class="fixed inset-0 ambient-grid pointer-events-none z-[1]" aria-hidden="true"></div>
 
-    <!-- MAIN STICKY NAVIGATION -->
-    <header class="sticky top-0 z-50 glass-panel border-b border-gray-800">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-20">
-                
-                <!-- BRAND LOGO -->
-                <a href="#" onclick="switchPage('home')" class="flex items-center space-x-3 group focus:outline-none">
-                    <div class="w-10 h-10 rounded-xl bg-brand-500/10 border border-brand-500/30 flex items-center justify-center group-hover:border-brand-500 transition-all">
-                        <svg class="w-7 h-7 text-brand-500" viewBox="0 0 100 100" fill="currentColor">
-                            <path d="M50,10 L88,32 L88,76 L50,98 L12,76 L12,32 Z" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linejoin="round"/>
-                            <path d="M50,10 L50,54 L88,32" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linejoin="round"/>
-                            <path d="M50,54 L12,32" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linejoin="round"/>
-                            <path d="M50,54 L50,98" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linejoin="round"/>
-                        </svg>
+    <!-- Ambient Glowing Orbs (depth accents) -->
+    <div class="fixed -top-40 -left-40 w-[34rem] h-[34rem] rounded-full bg-cyanCore/10 blur-[120px] pointer-events-none z-[1]" aria-hidden="true"></div>
+    <div class="fixed top-1/3 -right-40 w-[30rem] h-[30rem] rounded-full bg-royal/15 blur-[130px] pointer-events-none z-[1]" aria-hidden="true"></div>
+
+    <!-- Main Page Wrapper -->
+    <div class="relative z-10 flex flex-col min-h-screen w-full">
+
+        <!-- TOP TELEMETRY: LIVE DUAL-TIMEZONE STATUS BAR -->
+        <div class="w-full border-b border-slate-800/80 bg-obsidian/80 backdrop-blur-xl sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center justify-between gap-2 text-[11px] sm:text-xs">
+                <div class="flex flex-wrap items-center gap-3 sm:gap-5">
+                    <!-- Paducah KY Clock -->
+                    <div class="flex items-center gap-2">
+                        <span id="status-dot-ky" class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span class="text-slate-400 font-medium">Paducah, KY (USA):</span>
+                        <span id="clock-ky" class="font-display font-semibold text-white tracking-wide">--:--:--</span>
+                        <span id="badge-ky" class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">CHECKING</span>
                     </div>
-                    <div class="flex flex-col">
-                        <span class="text-xl font-bold tracking-wider text-white flex items-center">
-                            MICROTECH<span class="text-brand-500 ml-1">365</span>
-                        </span>
-                        <span class="text-[10px] text-gray-400 -mt-1 tracking-widest uppercase">IT & Enterprise Solutions</span>
+
+                    <span class="hidden md:inline-block text-slate-700">|</span>
+
+                    <!-- Islamabad PK Clock -->
+                    <div class="flex items-center gap-2">
+                        <span id="status-dot-pk" class="inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span class="text-slate-400 font-medium">Islamabad, PK:</span>
+                        <span id="clock-pk" class="font-display font-semibold text-white tracking-wide">--:--:--</span>
+                        <span id="badge-pk" class="px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">CHECKING</span>
                     </div>
-                </a>
-
-                <!-- DESKTOP NAVIGATION LINKS -->
-                <nav class="hidden lg:flex items-center space-x-1">
-                    <button onclick="switchPage('home')" id="nav-home" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium transition-all text-brand-500 bg-brand-500/10 border border-brand-500/20">Home</button>
-                    <button onclick="switchPage('about')" id="nav-about" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-gray-800 transition-all">About Us</button>
-                    <button onclick="switchPage('services')" id="nav-services" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-gray-800 transition-all">Our Services</button>
-                    <button onclick="switchPage('affordability')" id="nav-affordability" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-gray-800 transition-all">Affordability</button>
-                    <button onclick="switchPage('helpdesk')" id="nav-helpdesk" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-gray-800 transition-all">Helpdesk</button>
-                    <button onclick="switchPage('contact')" id="nav-contact" class="nav-btn px-4 py-2 rounded-lg text-sm font-medium text-gray-300 hover:text-white hover:bg-gray-800 transition-all">Contact Us</button>
-                </nav>
-
-                <!-- DESKTOP ACTION BUTTON -->
-                <div class="hidden lg:flex items-center space-x-3">
-                    <a href="mailto:microtech365official@outlook.com" class="px-5 py-2.5 rounded-lg bg-brand-500 hover:bg-brand-600 text-darkbg-900 font-semibold text-sm transition-all shadow-lg shadow-brand-500/20 flex items-center gap-2">
-                        <i class="fa-solid fa-paper-plane"></i>
-                        <span>Email Support</span>
-                    </a>
                 </div>
 
-                <!-- MOBILE MENU BUTTON -->
-                <div class="lg:hidden flex items-center">
-                    <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="p-2 rounded-lg text-gray-400 hover:text-white hover:bg-gray-800 focus:outline-none">
-                        <i class="fa-solid fa-bars text-xl" id="menu-icon"></i>
+                <div class="hidden sm:flex items-center gap-3 text-slate-400">
+                    <span class="inline-flex items-center gap-1.5">
+                        <i data-lucide="clock" class="w-3.5 h-3.5 text-cyanElectric"></i>
+                        Mon – Sat: 9:00 am – 5:00 pm
+                    </span>
+                    <button type="button" onclick="copyEmail()" class="inline-flex items-center gap-1.5 text-cyanElectric hover:text-white transition-colors font-medium cursor-pointer" title="Copy primary contact email">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        <span>microtech365official@outlook.com</span>
                     </button>
                 </div>
             </div>
         </div>
 
-        <!-- MOBILE MENU CONTAINER -->
-        <div id="mobile-menu" class="hidden lg:hidden bg-darkbg-800 border-b border-gray-800 px-4 pt-2 pb-6 space-y-2">
-            <button onclick="switchPage('home'); toggleMobileMenu()" class="block w-full text-left px-4 py-3 rounded-lg text-base font-medium text-white hover:bg-gray-700">Home</button>
-            <button onclick="switchPage('about'); toggleMobileMenu()" class="block w-full text-left px-4 py-3 rounded-lg text-base font-medium text-gray-300 hover:bg-gray-700">About Us</button>
-            <button onclick="switchPage('services'); toggleMobileMenu()" class="block w-full text-left px-4 py-3 rounded-lg text-base font-medium text-gray-300 hover:bg-gray-700">Our Services</button>
-            <button onclick="switchPage('affordability'); toggleMobileMenu()" class="block w-full text-left px-4 py-3 rounded-lg text-base font-medium text-gray-300 hover:bg-gray-700">Affordability</button>
-            <button onclick="switchPage('helpdesk'); toggleMobileMenu()" class="block w-full text-left px-4 py-3 rounded-lg text-base font-medium text-gray-300 hover:bg-gray-700">Helpdesk</button>
-            <button onclick="switchPage('contact'); toggleMobileMenu()" class="block w-full text-left px-4 py-3 rounded-lg text-base font-medium text-gray-300 hover:bg-gray-700">Contact Us</button>
-            <div class="pt-2 border-t border-gray-700">
-                <a href="mailto:microtech365official@outlook.com" class="block w-full text-center px-4 py-3 rounded-lg bg-brand-500 text-darkbg-900 font-bold">
-                    <i class="fa-solid fa-envelope mr-2"></i>Direct Email
-                </a>
-            </div>
-        </div>
-    </header>
-
-    <!-- CONTENT WRAPPER -->
-    <main class="flex-grow">
-
-        <!-- ================= PAGE 1: HOMEPAGE ================= -->
-        <section id="page-home" class="page-content">
-            <!-- HERO SECTION -->
-            <div class="relative overflow-hidden py-24 lg:py-32 bg-gradient-to-b from-darkbg-900 via-darkbg-800 to-darkbg-900">
-                <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1920&q=80" alt="Global enterprise network" class="absolute inset-0 w-full h-full object-cover opacity-15 pointer-events-none">
-                <div class="absolute inset-0 opacity-10 bg-[radial-gradient(#f59e0b_1px,transparent_1px)] [background-size:16px_16px]"></div>
-                <div class="orb-3d w-32 h-32 absolute top-16 left-10 opacity-40 animate-float-3d pointer-events-none"></div>
-                <div class="orb-3d w-48 h-48 absolute bottom-12 right-16 opacity-30 animate-float-3d pointer-events-none" style="animation-delay: -3s;"></div>
-
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-                        <div class="lg:col-span-7 space-y-8">
-                            <div class="inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-brand-500/10 border border-brand-500/30 text-brand-500 text-xs font-semibold tracking-wide uppercase">
-                                <span class="w-2 h-2 rounded-full bg-brand-500 animate-pulse"></span>
-                                <span>Next-Gen Enterprise Infrastructure</span>
-                            </div>
-                            <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight leading-tight">
-                                Empowering Organizations With <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-400 via-brand-500 to-amber-600">365 Tech Precision</span>
-                            </h1>
-                            <p class="text-lg text-gray-300 leading-relaxed max-w-2xl">
-                                Microtech365 delivers modern Cloud Architecture, Dynamics 365, Cybersecurity Management, and Enterprise Productivity Solutions tailored for optimal efficiency and maximum affordability.
-                            </p>
-                            <div class="flex flex-wrap gap-4 pt-2">
-                                <button onclick="switchPage('services')" class="px-8 py-4 rounded-xl bg-brand-500 hover:bg-brand-600 text-darkbg-900 font-bold text-base transition-all shadow-xl shadow-brand-500/25 flex items-center gap-3">
-                                    <span>Explore Our Services</span>
-                                    <i class="fa-solid fa-arrow-right"></i>
-                                </button>
-                                <button onclick="switchPage('contact')" class="px-8 py-4 rounded-xl bg-darkbg-700 hover:bg-gray-700 border border-gray-600 text-white font-semibold text-base transition-all flex items-center gap-3">
-                                    <span>Get In Touch</span>
-                                    <i class="fa-solid fa-envelope text-brand-500"></i>
-                                </button>
-                            </div>
-                            <!-- Trust Badges -->
-                            <div class="pt-8 border-t border-gray-800 grid grid-cols-3 gap-4 text-center sm:text-left">
-                                <div>
-                                    <p class="text-2xl font-bold text-white">99.9%</p>
-                                    <p class="text-xs text-gray-400">Reliability Target</p>
-                                </div>
-                                <div>
-                                    <p class="text-2xl font-bold text-brand-500">365 Days</p>
-                                    <p class="text-xs text-gray-400">Continuous Security</p>
-                                </div>
-                                <div>
-                                    <p class="text-2xl font-bold text-white">100%</p>
-                                    <p class="text-xs text-gray-400">Cost Transparency</p>
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- 3D GRAPHIC HUB -->
-                        <div class="lg:col-span-5 flex flex-col items-center justify-center">
-                            <!-- 3D Cube sitting above the Operational card -->
-                            <div class="scene-3d mb-14 pointer-events-none opacity-85">
-                                <div class="cube-3d">
-                                    <div class="cube-face cube-front"><i class="fa-solid fa-cloud"></i></div>
-                                    <div class="cube-face cube-back"><i class="fa-solid fa-shield-halved"></i></div>
-                                    <div class="cube-face cube-right"><i class="fa-solid fa-cubes"></i></div>
-                                    <div class="cube-face cube-left"><i class="fa-solid fa-lock"></i></div>
-                                    <div class="cube-face cube-top"><i class="fa-solid fa-microchip"></i></div>
-                                    <div class="cube-face cube-bottom"><i class="fa-solid fa-network-wired"></i></div>
-                                </div>
-                            </div>
-
-                            <div class="relative w-full max-w-md aspect-square rounded-3xl glass-card p-8 flex flex-col justify-between overflow-hidden group">
-                                <div class="absolute -right-10 -bottom-10 w-60 h-60 bg-brand-500/10 rounded-full blur-3xl pointer-events-none"></div>
-                                <div class="flex justify-between items-center">
-                                    <div class="w-14 h-14 rounded-2xl bg-brand-500/20 flex items-center justify-center border border-brand-500/40">
-                                        <i class="fa-solid fa-shield-halved text-2xl text-brand-500"></i>
-                                    </div>
-                                    <span class="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-semibold border border-emerald-500/20">Operational</span>
-                                </div>
-                                <div class="my-6 space-y-4">
-                                    <div class="p-3 rounded-xl bg-darkbg-800/80 border border-gray-700/50 flex items-center justify-between">
-                                        <div class="flex items-center space-x-3">
-                                            <i class="fa-solid fa-cloud text-brand-500"></i>
-                                            <span class="text-sm font-medium">Microsoft 365 Architecture</span>
-                                        </div>
-                                        <i class="fa-solid fa-check text-xs text-emerald-400"></i>
-                                    </div>
-                                    <div class="p-3 rounded-xl bg-darkbg-800/80 border border-gray-700/50 flex items-center justify-between">
-                                        <div class="flex items-center space-x-3">
-                                            <i class="fa-solid fa-cubes text-brand-500"></i>
-                                            <span class="text-sm font-medium">Dynamics 365 Integration</span>
-                                        </div>
-                                        <i class="fa-solid fa-check text-xs text-emerald-400"></i>
-                                    </div>
-                                    <div class="p-3 rounded-xl bg-darkbg-800/80 border border-gray-700/50 flex items-center justify-between">
-                                        <div class="flex items-center space-x-3">
-                                            <i class="fa-solid fa-lock text-brand-500"></i>
-                                            <span class="text-sm font-medium">Proactive Defense</span>
-                                        </div>
-                                        <i class="fa-solid fa-check text-xs text-emerald-400"></i>
-                                    </div>
-                                </div>
-                                <div class="pt-4 border-t border-gray-700/50 flex items-center justify-between text-xs text-gray-400">
-                                    <span>Headquarters: Paducah, KY, USA<br>Pakistan Office: Islamabad, Pakistan</span></br>
-                                    <span class="text-brand-500 font-semibold">Microtech365</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- CORE HIGHLIGHTS -->
-            <div class="py-20 bg-darkbg-900 border-t border-gray-800">
-                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div class="text-center max-w-3xl mx-auto mb-16">
-                        <h2 class="text-3xl font-bold text-white mb-4">Why Partner With Microtech365?</h2>
-                        <p class="text-gray-400">We eliminate technological complexity with optimized, modern architectures designed for scalable growth and bulletproof continuity.</p>
-                    </div>
-
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                        <div class="glass-card p-8 rounded-2xl">
-                            <div class="w-12 h-12 rounded-xl bg-brand-500/10 border border-brand-500/30 flex items-center justify-center text-brand-500 text-xl mb-6">
-                                <i class="fa-solid fa-coins"></i>
-                            </div>
-                            <h3 class="text-xl font-bold text-white mb-3">Transparent & Cost-Effective</h3>
-                            <p class="text-gray-400 text-sm leading-relaxed">
-                                Experience enterprise-grade IT infrastructure engineered specifically to minimize overhead without compromising quality.
-                            </p>
-                        </div>
-                        <div class="glass-card p-8 rounded-2xl">
-                            <div class="w-12 h-12 rounded-xl bg-brand-500/10 border border-brand-500/30 flex items-center justify-center text-brand-500 text-xl mb-6">
-                                <i class="fa-solid fa-headset"></i>
-                            </div>
-                            <h3 class="text-xl font-bold text-white mb-3">Dedicated Helpdesk Support</h3>
-                            <p class="text-gray-400 text-sm leading-relaxed">
-                                Direct ticket resolution and swift assistance through our streamlined email helpdesk ecosystem.
-                            </p>
-                        </div>
-                        <div class="glass-card p-8 rounded-2xl">
-                            <div class="w-12 h-12 rounded-xl bg-brand-500/10 border border-brand-500/30 flex items-center justify-center text-brand-500 text-xl mb-6">
-                                <i class="fa-solid fa-shield-halved"></i>
-                            </div>
-                            <h3 class="text-xl font-bold text-white mb-3">Proactive Cyber Defense</h3>
-                            <p class="text-gray-400 text-sm leading-relaxed">
-                                Continuous threat protection, secure identity access, and cloud compliance managed by IT specialists.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ================= PAGE 2: ABOUT US ================= -->
-        <section id="page-about" class="page-content hidden py-16">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center max-w-3xl mx-auto mb-16">
-                    <span class="text-brand-500 font-semibold text-sm uppercase tracking-wider">About Microtech365</span>
-                    <h1 class="text-4xl font-extrabold text-white mt-2 mb-4">Driving Innovation & Reliability</h1>
-                    <p class="text-gray-400">Delivering structured technology solutions designed for seamless enterprise workflows.</p>
-                </div>
-
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-20">
-                    <div class="space-y-6">
-                        <h2 class="text-2xl font-bold text-white">Our Mission</h2>
-                        <p class="text-gray-300 leading-relaxed">
-                            Microtech365 was established to bridge the gap between complex enterprise IT tools and cost-effective practical business deployment. Based out of Paducah, KY, USA and Islamabad, Pakistan, our focus centers on empowering institutions through cloud infrastructure, intelligent business applications, and robust data protection frameworks.
-                        </p>
-                        <p class="text-gray-300 leading-relaxed">
-                            We believe that technology should be a multiplier, not an impediment. Our streamlined infrastructure services operate efficiently 365 days a year, providing business leaders with complete peace of mind.
-                        </p>
-                        <div class="p-4 rounded-xl bg-darkbg-800 border border-brand-500/20 border-l-4 border-l-brand-500">
-                            <p class="text-sm text-gray-300 italic">
-                                "Technology standardizes excellence when deployed with precision, accessibility, and clear architecture."
-                            </p>
-                        </div>
-                    </div>
-                    <div class="glass-card rounded-3xl overflow-hidden">
-                        <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=1000&q=80" alt="Enterprise server infrastructure" class="w-full h-48 object-cover opacity-85">
-                        <div class="p-8 space-y-6">
-                            <h3 class="text-xl font-bold text-white mb-4 border-b border-gray-700 pb-3">Company Operations Snapshot</h3>
-                            <div class="space-y-4 text-sm">
-                                <div class="flex justify-between items-center py-2 border-b border-gray-800">
-                                    <span class="text-gray-400">Headquarters</span>
-                                    <span class="text-white font-medium text-right">Paducah, KY, USA | Islamabad, Pakistan</span>
-                                </div>
-                                <div class="flex justify-between items-center py-2 border-b border-gray-800">
-                                    <span class="text-gray-400">Primary Email</span>
-                                    <span class="text-brand-500 font-medium">microtech365official@outlook.com</span>
-                                </div>
-                                <div class="flex justify-between items-center py-2 border-b border-gray-800">
-                                    <span class="text-gray-400">Operating Days</span>
-                                    <span class="text-white font-medium">Monday – Saturday</span>
-                                </div>
-                                <div class="flex justify-between items-center py-2">
-                                    <span class="text-gray-400">Operational Hours</span>
-                                    <span class="text-white font-medium">9:00 am – 5:00 pm</span>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                    <div class="bg-darkbg-800 p-8 rounded-2xl border border-gray-800">
-                        <div class="text-brand-500 text-3xl mb-4"><i class="fa-solid fa-shield-cat"></i></div>
-                        <h3 class="text-xl font-bold text-white mb-2">Security First</h3>
-                        <p class="text-gray-400 text-sm">Every implementation starts with proactive cybersecurity policies and zero-trust guidelines.</p>
-                    </div>
-                    <div class="bg-darkbg-800 p-8 rounded-2xl border border-gray-800">
-                        <div class="text-brand-500 text-3xl mb-4"><i class="fa-solid fa-microchip"></i></div>
-                        <h3 class="text-xl font-bold text-white mb-2">Modern Stack</h3>
-                        <p class="text-gray-400 text-sm">Utilizing the latest cloud paradigms across Microsoft 365, Dynamics, and custom cloud architecture.</p>
-                    </div>
-                    <div class="bg-darkbg-800 p-8 rounded-2xl border border-gray-800">
-                        <div class="text-brand-500 text-3xl mb-4"><i class="fa-solid fa-handshake"></i></div>
-                        <h3 class="text-xl font-bold text-white mb-2">Direct Communication</h3>
-                        <p class="text-gray-400 text-sm">Direct human interaction with clear helpdesk protocols and no automated runarounds.</p>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ================= PAGE 3: AFFORDABILITY ================= -->
-        <section id="page-affordability" class="page-content hidden py-16">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center max-w-3xl mx-auto mb-16">
-                    <span class="text-brand-500 font-semibold text-sm uppercase tracking-wider">Value Optimization</span>
-                    <h1 class="text-4xl font-extrabold text-white mt-2 mb-4">Enterprise Power, Budget Intelligence</h1>
-                    <p class="text-gray-400">Microtech365 is dedicated to making high-tier IT solutions accessible without corporate overhead markup.</p>
-                </div>
-
-                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 mb-16">
-                    <div class="glass-card p-8 rounded-3xl flex flex-col justify-between">
-                        <div>
-                            <div class="w-12 h-12 rounded-xl bg-brand-500/10 text-brand-500 flex items-center justify-center text-xl font-bold mb-6">01</div>
-                            <h3 class="text-xl font-bold text-white mb-3">Zero Overhead Bloat</h3>
-                            <p class="text-gray-400 text-sm leading-relaxed mb-6">
-                                We audit and deploy only the infrastructure and licensing you truly need. No unnecessary add-ons or tier markups.
-                            </p>
-                        </div>
-                        <ul class="space-y-3 text-sm text-gray-300 border-t border-gray-800 pt-6">
-                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-500"></i> Lean Software Auditing</li>
-                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-500"></i> Optimized M365 Licenses</li>
-                        </ul>
-                    </div>
-
-                    <div class="glass-card p-8 rounded-3xl flex flex-col justify-between border-brand-500/50 bg-darkbg-800/90 relative">
-                        <div class="absolute -top-3 right-6 px-3 py-1 bg-brand-500 text-darkbg-900 font-bold text-xs rounded-full">Primary Focus</div>
-                        <div>
-                            <div class="w-12 h-12 rounded-xl bg-brand-500/20 text-brand-500 flex items-center justify-center text-xl font-bold mb-6">02</div>
-                            <h3 class="text-xl font-bold text-white mb-3">Transparent Cost Structure</h3>
-                            <p class="text-gray-400 text-sm leading-relaxed mb-6">
-                                Enjoy total predictability. Our pricing models prioritize cost efficiency and clear budget alignment for organizations of all sizes.
-                            </p>
-                        </div>
-                        <ul class="space-y-3 text-sm text-gray-300 border-t border-gray-800 pt-6">
-                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-500"></i> Predictable Support Expenses</li>
-                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-500"></i> Maximum ROI Strategy</li>
-                        </ul>
-                    </div>
-
-                    <div class="glass-card p-8 rounded-3xl flex flex-col justify-between">
-                        <div>
-                            <div class="w-12 h-12 rounded-xl bg-brand-500/10 text-brand-500 flex items-center justify-center text-xl font-bold mb-6">03</div>
-                            <h3 class="text-xl font-bold text-white mb-3">Scalable Architecture</h3>
-                            <p class="text-gray-400 text-sm leading-relaxed mb-6">
-                                Deploy infrastructure that expands dynamically alongside your organizational growth without exponential cost spikes.
-                            </p>
-                        </div>
-                        <ul class="space-y-3 text-sm text-gray-300 border-t border-gray-800 pt-6">
-                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-500"></i> Cloud Elasticity</li>
-                            <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-500"></i> Long-Term ROI Focus</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <div class="relative overflow-hidden p-8 sm:p-12 rounded-3xl bg-gradient-to-r from-darkbg-800 via-brand-500/10 to-darkbg-800 border border-brand-500/30 text-center">
-                    <div class="orb-3d w-36 h-36 absolute -top-10 -left-10 opacity-30 animate-float-3d pointer-events-none"></div>
-                    <h2 class="relative z-10 text-2xl sm:text-3xl font-bold text-white mb-4">Looking to optimize your IT expenditure?</h2>
-                    <p class="relative z-10 text-gray-300 max-w-2xl mx-auto mb-8 text-sm sm:text-base">
-                        Get in touch with our specialist team to learn how Microtech365 streamlines infrastructure cost structures.
-                    </p>
-                    <a href="mailto:microtech365official@outlook.com" class="relative z-10 inline-flex items-center gap-2 px-8 py-3.5 rounded-xl bg-brand-500 hover:bg-brand-600 text-darkbg-900 font-bold transition-all">
-                        <i class="fa-solid fa-envelope"></i>
-                        <span>Contact Microtech365 Team</span>
-                    </a>
-                </div>
-            </div>
-        </section>
-
-        <!-- ================= PAGE 4: OUR SERVICES ================= -->
-        <section id="page-services" class="page-content hidden py-16">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center max-w-3xl mx-auto mb-16">
-                    <span class="text-brand-500 font-semibold text-sm uppercase tracking-wider">Expert Capabilities</span>
-                    <h1 class="text-4xl font-extrabold text-white mt-2 mb-4">Comprehensive IT & Enterprise Services</h1>
-                    <p class="text-gray-400">End-to-end technology solutions tailored for operational excellence and cybersecurity compliance.</p>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                    <div class="glass-card rounded-2xl overflow-hidden">
-                        <img src="https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=80" alt="Microsoft 365 Solutions" class="w-full h-36 object-cover opacity-80 hover:opacity-100 transition-opacity">
-                        <div class="p-8">
-                            <div class="w-12 h-12 rounded-xl bg-brand-500/10 text-brand-500 flex items-center justify-center text-2xl mb-6"><i class="fa-brands fa-microsoft"></i></div>
-                            <h3 class="text-xl font-bold text-white mb-3">Microsoft 365 Solutions</h3>
-                            <p class="text-gray-400 text-sm leading-relaxed mb-4">
-                                Full implementation, licensing optimization, tenant migration, Exchange Online configuration, Teams deployments, and SharePoint intranet architectures.
-                            </p>
-                            <ul class="text-xs text-gray-300 space-y-2">
-                                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-500"></i> Tenant Management & Administration</li>
-                                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-500"></i> Data Migration & Security Rules</li>
-                            </ul>
-                        </div>
-                    </div>
-
-                    <div class="glass-card rounded-2xl overflow-hidden">
-                        <img src="https://images.unsplash.com/photo-1460925895917-afdab827c52f?auto=format&fit=crop&w=800&q=80" alt="Dynamics 365 Engineering" class="w-full h-36 object-cover opacity-80 hover:opacity-100 transition-opacity">
-                        <div class="p-8">
-                            <div class="w-12 h-12 rounded-xl bg-brand-500/10 text-brand-500 flex items-center justify-center text-2xl mb-6"><i class="fa-solid fa-diagram-project"></i></div>
-                            <h3 class="text-xl font-bold text-white mb-3">Dynamics 365 Engineering</h3>
-                            <p class="text-gray-400 text-sm leading-relaxed mb-4">
-                                Custom Business Central development, custom AL report programming, Job Queue Entry scheduling, automated workflows, and ERP optimization.
-                            </p>
-                            <ul class="text-xs text-gray-300 space-y-2">
-                                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-500"></i> Business Central Development</li>
-                                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-500"></i> Process Automation & Workflows</li>
-                            </ul>
-                        </div>
-                    </div>
-
-                    <div class="glass-card rounded-2xl overflow-hidden">
-                        <img src="https://images.unsplash.com/photo-1563986768609-322da13575f3?auto=format&fit=crop&w=800&q=80" alt="Cybersecurity & Forensics" class="w-full h-36 object-cover opacity-80 hover:opacity-100 transition-opacity">
-                        <div class="p-8">
-                            <div class="w-12 h-12 rounded-xl bg-brand-500/10 text-brand-500 flex items-center justify-center text-2xl mb-6"><i class="fa-solid fa-shield-halved"></i></div>
-                            <h3 class="text-xl font-bold text-white mb-3">Cybersecurity & Forensics</h3>
-                            <p class="text-gray-400 text-sm leading-relaxed mb-4">
-                                Zero-trust policy enforcement, firewall log reviews, network route scanning, vulnerability assessments, and digital threat management.
-                            </p>
-                            <ul class="text-xs text-gray-300 space-y-2">
-                                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-500"></i> Log Analysis & Route Auditing</li>
-                                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-500"></i> Endpoint & Access Hardening</li>
-                            </ul>
-                        </div>
-                    </div>
-
-                    <div class="glass-card rounded-2xl overflow-hidden">
-                        <img src="https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=800&q=80" alt="Network & Scripting" class="w-full h-36 object-cover opacity-80 hover:opacity-100 transition-opacity">
-                        <div class="p-8">
-                            <div class="w-12 h-12 rounded-xl bg-brand-500/10 text-brand-500 flex items-center justify-center text-2xl mb-6"><i class="fa-solid fa-network-wired"></i></div>
-                            <h3 class="text-xl font-bold text-white mb-3">Network & Scripting</h3>
-                            <p class="text-gray-400 text-sm leading-relaxed mb-4">
-                                Custom Windows batch automation routines, automated network drive mapping, domain policies, and infrastructure configuration.
-                            </p>
-                            <ul class="text-xs text-gray-300 space-y-2">
-                                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-500"></i> Automation & Batch Scripting</li>
-                                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-500"></i> Share Mapping & Drive Policy</li>
-                            </ul>
-                        </div>
-                    </div>
-
-                    <div class="glass-card rounded-2xl overflow-hidden">
-                        <img src="https://images.unsplash.com/photo-1563986768494-4dee2763ff3f?auto=format&fit=crop&w=800&q=80" alt="Print & Output Optimization" class="w-full h-36 object-cover opacity-80 hover:opacity-100 transition-opacity">
-                        <div class="p-8">
-                            <div class="w-12 h-12 rounded-xl bg-brand-500/10 text-brand-500 flex items-center justify-center text-2xl mb-6"><i class="fa-solid fa-print"></i></div>
-                            <h3 class="text-xl font-bold text-white mb-3">Print & Output Optimization</h3>
-                            <p class="text-gray-400 text-sm leading-relaxed mb-4">
-                                Advanced driver optimization, PostScript configurations, Image Color Management (ICM), and DPI resolution tuning for high-grade output.
-                            </p>
-                            <ul class="text-xs text-gray-300 space-y-2">
-                                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-500"></i> PostScript & Driver Setup</li>
-                                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-500"></i> ICM & Color Calibration</li>
-                            </ul>
-                        </div>
-                    </div>
-
-                    <div class="glass-card rounded-2xl overflow-hidden">
-                        <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?auto=format&fit=crop&w=800&q=80" alt="Dedicated Email Support" class="w-full h-36 object-cover opacity-80 hover:opacity-100 transition-opacity">
-                        <div class="p-8">
-                            <div class="w-12 h-12 rounded-xl bg-brand-500/10 text-brand-500 flex items-center justify-center text-2xl mb-6"><i class="fa-solid fa-headset"></i></div>
-                            <h3 class="text-xl font-bold text-white mb-3">Dedicated Email Support</h3>
-                            <p class="text-gray-400 text-sm leading-relaxed mb-4">
-                                Direct, structured support ticket processing via email for fast issue tracking, resolution, and technical consultation.
-                            </p>
-                            <ul class="text-xs text-gray-300 space-y-2">
-                                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-500"></i> Direct Support Escalation</li>
-                                <li class="flex items-center gap-2"><i class="fa-solid fa-check text-brand-500"></i> Timely Ticket Resolution</li>
-                            </ul>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ================= PAGE 5: HELPDESK ================= -->
-        <section id="page-helpdesk" class="page-content hidden py-16">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center max-w-3xl mx-auto mb-16">
-                    <span class="text-brand-500 font-semibold text-sm uppercase tracking-wider">Helpdesk & Support</span>
-                    <h1 class="text-4xl font-extrabold text-white mt-2 mb-4">Direct Technical Assistance</h1>
-                    <p class="text-gray-400">Get assistance directly from our support team via structured email ticketing.</p>
-                </div>
-
-                <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center mb-16">
-                    <div class="glass-card p-8 rounded-3xl space-y-6">
-                        <div class="w-12 h-12 rounded-xl bg-brand-500/20 text-brand-500 flex items-center justify-center text-2xl"><i class="fa-solid fa-life-ring"></i></div>
-                        <h2 class="text-2xl font-bold text-white">How Our Helpdesk Operates</h2>
-                        <p class="text-gray-300 leading-relaxed text-sm">
-                            Microtech365 utilizes a direct email support framework. To submit a ticket or query, email us with your detail, problem description, and any attached error logs.
-                        </p>
-                        <div class="space-y-4 pt-2">
-                            <div class="flex items-start space-x-4">
-                                <div class="w-8 h-8 rounded-full bg-brand-500/10 text-brand-500 flex items-center justify-center font-bold text-sm shrink-0">1</div>
-                                <div>
-                                    <h4 class="text-white font-semibold text-sm">Submit via Email</h4>
-                                    <p class="text-gray-400 text-xs">Send details to microtech365official@outlook.com.</p>
-                                </div>
-                            </div>
-                            <div class="flex items-start space-x-4">
-                                <div class="w-8 h-8 rounded-full bg-brand-500/10 text-brand-500 flex items-center justify-center font-bold text-sm shrink-0">2</div>
-                                <div>
-                                    <h4 class="text-white font-semibold text-sm">Ticket Logging & Assessment</h4>
-                                    <p class="text-gray-400 text-xs">Our engineers review the issue during operational hours.</p>
-                                </div>
-                            </div>
-                            <div class="flex items-start space-x-4">
-                                <div class="w-8 h-8 rounded-full bg-brand-500/10 text-brand-500 flex items-center justify-center font-bold text-sm shrink-0">3</div>
-                                <div>
-                                    <h4 class="text-white font-semibold text-sm">Direct Resolution</h4>
-                                    <p class="text-gray-400 text-xs">Receive step-by-step guidance and remote support solutions.</p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="pt-6 border-t border-gray-800">
-                            <a href="mailto:microtech365official@outlook.com" class="block w-full py-4 text-center rounded-xl bg-brand-500 hover:bg-brand-600 text-darkbg-900 font-bold transition-all shadow-lg shadow-brand-500/20">
-                                <i class="fa-solid fa-envelope mr-2"></i>Send Helpdesk Email
-                            </a>
-                        </div>
-                    </div>
-
-                    <div class="space-y-6">
-                        <h3 class="text-2xl font-bold text-white">Frequently Asked Questions</h3>
-                        <div class="p-6 rounded-2xl bg-darkbg-800 border border-gray-800">
-                            <h4 class="text-white font-semibold mb-2">What are your support operating hours?</h4>
-                            <p class="text-gray-400 text-sm">We process tickets Monday through Saturday, from 9:00 am to 5:00 pm (EST/CST). Support requests submitted on Sunday are addressed the following business morning.</p>
-                        </div>
-                        <div class="p-6 rounded-2xl bg-darkbg-800 border border-gray-800">
-                            <h4 class="text-white font-semibold mb-2">What information should I include in my email?</h4>
-                            <p class="text-gray-400 text-sm">Please include your organization name, system affected (e.g., Business Central, M365, Network share), error messages, and screenshots if applicable.</p>
-                        </div>
-                        <div class="p-6 rounded-2xl bg-darkbg-800 border border-gray-800">
-                            <h4 class="text-white font-semibold mb-2">How fast do you respond to incoming tickets?</h4>
-                            <p class="text-gray-400 text-sm">Inquiries sent during active business hours receive initial assessment responses promptly.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ================= PAGE 6: CONTACT US ================= -->
-        <section id="page-contact" class="page-content hidden py-16">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div class="text-center max-w-3xl mx-auto mb-16">
-                    <span class="text-brand-500 font-semibold text-sm uppercase tracking-wider">Contact Us</span>
-                    <h1 class="text-4xl font-extrabold text-white mt-2 mb-4">Connect With Microtech365</h1>
-                    <p class="text-gray-400">Reach out directly through email or visit our operations details below.</p>
-                </div>
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-                    <div class="glass-card p-8 rounded-3xl text-center flex flex-col items-center justify-center">
-                        <div class="w-16 h-16 rounded-2xl bg-brand-500/10 text-brand-500 border border-brand-500/30 flex items-center justify-center text-3xl mb-6"><i class="fa-solid fa-location-dot"></i></div>
-                        <h3 class="text-xl font-bold text-white mb-2">Location</h3>
-                        <p class="text-gray-300 font-medium">Paducah, KY, USA</p>
-                        <p class="text-gray-500 text-xs mt-1">United States Headquarters</p>
-                        <p class="text-gray-300 font-medium mt-3">Islamabad, Pakistan</p>
-                        <p class="text-gray-500 text-xs mt-1">Pakistan Office</p>
-                    </div>
-                    <div class="glass-card p-8 rounded-3xl text-center flex flex-col items-center justify-center">
-                        <div class="w-16 h-16 rounded-2xl bg-brand-500/10 text-brand-500 border border-brand-500/30 flex items-center justify-center text-3xl mb-6"><i class="fa-solid fa-envelope"></i></div>
-                        <h3 class="text-xl font-bold text-white mb-2">Email Address</h3>
-                        <a href="mailto:microtech365official@outlook.com" class="text-brand-500 font-medium hover:underline break-all">microtech365official@outlook.com</a>
-                        <p class="text-gray-500 text-xs mt-2">Mon – Sat: 9:00 am – 5:00 pm</p>
-                    </div>
-                </div>
-
-                <div class="mt-12 max-w-4xl mx-auto glass-panel p-8 rounded-3xl text-center border border-gray-800">
-                    <h3 class="text-xl font-bold text-white mb-4">Hours of Operation</h3>
-                    <div class="inline-grid grid-cols-1 sm:grid-cols-2 gap-6 text-left max-w-md mx-auto">
-                        <div class="flex items-center space-x-3">
-                            <i class="fa-solid fa-calendar-day text-brand-500"></i>
-                            <div>
-                                <p class="text-xs text-gray-400">Monday – Saturday</p>
-                                <p class="text-sm font-semibold text-white">9:00 am – 5:00 pm</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center space-x-3">
-                            <i class="fa-solid fa-calendar-xmark text-red-400"></i>
-                            <div>
-                                <p class="text-xs text-gray-400">Sunday</p>
-                                <p class="text-sm font-semibold text-white">CLOSED</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ================= PAGE 7: PRIVACY POLICY ================= -->
-        <section id="page-privacy" class="page-content hidden py-16">
-            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 glass-panel p-8 sm:p-12 rounded-3xl">
-                <h1 class="text-3xl font-bold text-white mb-6">Privacy Policy</h1>
-                <p class="text-xs text-gray-400 mb-8">Effective Date: October 2026</p>
-                <div class="space-y-6 text-gray-300 text-sm leading-relaxed">
-                    <p>Microtech365 ("we," "our," or "us") respects your privacy and is committed to protecting organizational and personal data.</p>
-                    <h3 class="text-lg font-bold text-white pt-4">1. Information Collected</h3>
-                    <p>We collect information you directly provide via email communications, including your name, email address, organizational details, and technical inquiry logs.</p>
-                    <h3 class="text-lg font-bold text-white pt-4">2. Use of Information</h3>
-                    <p>Information collected is strictly used to deliver IT support, respond to helpdesk requests, manage enterprise setups, and maintain system integrity.</p>
-                    <h3 class="text-lg font-bold text-white pt-4">3. Data Security</h3>
-                    <p>We implement standard encryption, access controls, and cybersecurity protocols to protect against unauthorized access or disclosure.</p>
-                    <h3 class="text-lg font-bold text-white pt-4">4. Third-Party Sharing</h3>
-                    <p>Microtech365 does not sell, trade, or transfer your personal or enterprise data to external parties.</p>
-                    <h3 class="text-lg font-bold text-white pt-4">5. Contact Information</h3>
-                    <p>For privacy inquiries, contact us at: <a href="mailto:microtech365official@outlook.com" class="text-brand-500 underline">microtech365official@outlook.com</a></p>
-                </div>
-            </div>
-        </section>
-
-        <!-- ================= PAGE 8: TERMS OF SERVICE ================= -->
-        <section id="page-terms" class="page-content hidden py-16">
-            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 glass-panel p-8 sm:p-12 rounded-3xl">
-                <h1 class="text-3xl font-bold text-white mb-6">Terms of Service</h1>
-                <p class="text-xs text-gray-400 mb-8">Effective Date: October 2026</p>
-                <div class="space-y-6 text-gray-300 text-sm leading-relaxed">
-                    <p>By accessing or using the Microtech365 website and services, you agree to comply with these Terms of Service.</p>
-                    <h3 class="text-lg font-bold text-white pt-4">1. Use of Services</h3>
-                    <p>Our website and services are intended solely for lawful business and IT operational purposes.</p>
-                    <h3 class="text-lg font-bold text-white pt-4">2. Intellectual Property</h3>
-                    <p>All brand graphics, logos, website design, content, and code assets belong exclusively to Microtech365.</p>
-                    <h3 class="text-lg font-bold text-white pt-4">3. Service Hours & Availability</h3>
-                    <p>Standard operations occur Monday through Saturday, 9:00 am – 5:00 pm. Emergency or extended support is subject to service agreements.</p>
-                    <h3 class="text-lg font-bold text-white pt-4">4. Limitation of Liability</h3>
-                    <p>Microtech365 shall not be liable for indirect, incidental, or consequential damages resulting from website usage or email delays.</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- ================= PAGE 9: COOKIE POLICY ================= -->
-        <section id="page-cookie" class="page-content hidden py-16">
-            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 glass-panel p-8 sm:p-12 rounded-3xl">
-                <h1 class="text-3xl font-bold text-white mb-6">Cookie Policy</h1>
-                <p class="text-xs text-gray-400 mb-8">Effective Date: October 2026</p>
-                <div class="space-y-6 text-gray-300 text-sm leading-relaxed">
-                    <p>Microtech365 uses minimal cookies and local storage tokens strictly to maintain essential website navigation and preferences.</p>
-                    <h3 class="text-lg font-bold text-white pt-4">1. Essential Cookies</h3>
-                    <p>These cookies are required for basic site navigation, secure layout rendering, and performance stability.</p>
-                    <h3 class="text-lg font-bold text-white pt-4">2. Analytics & Performance</h3>
-                    <p>We do not run invasive tracking pixels or cross-site advertising cookies.</p>
-                    <h3 class="text-lg font-bold text-white pt-4">3. Managing Preferences</h3>
-                    <p>You can adjust your browser settings at any time to block or delete cookies.</p>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- FOOTER -->
-    <footer class="bg-darkbg-800 border-t border-gray-800 pt-16 pb-12">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
-                <div class="space-y-4">
-                    <div class="flex items-center space-x-3">
-                        <div class="w-8 h-8 rounded-lg bg-brand-500/10 border border-brand-500/30 flex items-center justify-center">
-                            <svg class="w-5 h-5 text-brand-500" viewBox="0 0 100 100" fill="currentColor">
-                                <path d="M50,10 L88,32 L88,76 L50,98 L12,76 L12,32 Z" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linejoin="round"/>
-                                <path d="M50,10 L50,54 L88,32" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linejoin="round"/>
-                                <path d="M50,54 L12,32" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linejoin="round"/>
-                                <path d="M50,54 L50,98" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linejoin="round"/>
+        <!-- SPATIAL HEADER & FLOATING DOCK NAVIGATION -->
+        <header class="w-full sticky top-[37px] sm:top-[38px] z-40 px-4 sm:px-6 lg:px-8 pt-4 pb-2">
+            <div class="max-w-7xl mx-auto flex items-center justify-between floating-dock rounded-2xl px-4 sm:px-6 py-3">
+                <!-- Brand Identity -->
+                <a href="#hero" class="flex items-center gap-3 group shrink-0">
+                    <div class="relative w-10 h-10 rounded-xl bg-gradient-to-br from-cyanElectric to-royal p-[1px] shadow-lg shadow-cyanCore/25 group-hover:shadow-cyanElectric/50 transition-all">
+                        <div class="w-full h-full rounded-[11px] bg-[#1d1a14] flex items-center justify-center border border-amber-500/30">
+                            <!-- Isometric Wireframe Cube Emblem -->
+                            <svg class="w-6 h-6 text-cyanElectric group-hover:rotate-12 transition-transform duration-300" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z"></path>
+                                <path d="M12 12L4 7.5"></path>
+                                <path d="M12 12L20 7.5"></path>
+                                <path d="M12 12V21"></path>
+                                <path d="M12 12V3"></path>
                             </svg>
                         </div>
-                        <span class="text-lg font-bold text-white">MICROTECH<span class="text-brand-500">365</span></span>
                     </div>
-                    <p class="text-gray-400 text-xs leading-relaxed">
-                        Modern enterprise cloud infrastructure, cybersecurity management, and Microsoft technology solutions.
+                    <div class="leading-tight">
+                        <div class="font-display font-bold text-lg sm:text-xl tracking-tight text-white flex items-center gap-1">
+                            MICROTECH<span class="text-cyanElectric">365</span>
+                        </div>
+                        <div class="text-[10px] uppercase tracking-[0.2em] text-slate-400 font-medium">IT &amp; Enterprise Solutions</div>
+                    </div>
+                </a>
+
+                <!-- Desktop Floating Nav Links -->
+                <nav class="hidden lg:flex items-center gap-1 bg-obsidian/50 border border-slate-800/80 rounded-xl p-1" aria-label="Primary Navigation">
+                    <a href="#why" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all">Why Us</a>
+                    <a href="#about" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all">About</a>
+                    <a href="#value" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all">Optimization</a>
+                    <a href="#services" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all">Services</a>
+                    <a href="#helpdesk" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all">Helpdesk</a>
+                    <a href="#contact" class="px-3.5 py-2 rounded-lg text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800/70 transition-all">Contact</a>
+                </nav>
+
+                <!-- Action CTA + Mobile Drawer Trigger -->
+                <div class="flex items-center gap-2.5">
+                    <a href="mailto:microtech365official@outlook.com" class="hidden sm:inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-cyanCore to-royal hover:from-cyanElectric hover:to-cobalt text-white text-sm font-semibold shadow-lg shadow-royal/30 hover:shadow-cyanElectric/40 transition-all">
+                        <i data-lucide="mail" class="w-4 h-4"></i>
+                        <span>Direct Email</span>
+                    </a>
+                    <button type="button" id="mobile-menu-btn" aria-label="Toggle Navigation Menu" class="lg:hidden p-2.5 rounded-xl bg-slate-900/80 border border-slate-700/70 text-slate-200 hover:text-cyanElectric hover:border-cyanElectric/50 transition-all cursor-pointer">
+                        <i data-lucide="menu" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- MOBILE SLIDE-OVER DRAWER -->
+        <div id="mobile-drawer" class="fixed inset-0 z-50 hidden">
+            <div id="mobile-backdrop" class="absolute inset-0 bg-obsidian/80 backdrop-blur-sm"></div>
+            <aside class="absolute right-0 top-0 h-full w-80 max-w-[85vw] bg-slateDeep/95 backdrop-blur-2xl border-l border-slate-800 p-6 flex flex-col justify-between shadow-2xl">
+                <div>
+                    <div class="flex items-center justify-between mb-8">
+                        <span class="font-display font-bold text-lg text-white">MICROTECH<span class="text-cyanElectric">365</span></span>
+                        <button type="button" id="mobile-close-btn" aria-label="Close Menu" class="p-2 rounded-lg bg-slate-800/80 text-slate-300 hover:text-white cursor-pointer">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                    <nav class="flex flex-col gap-2">
+                        <a href="#hero" class="mobile-nav-link px-4 py-3 rounded-xl text-slate-200 hover:bg-cyanCore/10 hover:text-cyanElectric font-medium transition-colors flex items-center gap-3"><i data-lucide="home" class="w-4 h-4"></i> Overview</a>
+                        <a href="#why" class="mobile-nav-link px-4 py-3 rounded-xl text-slate-200 hover:bg-cyanCore/10 hover:text-cyanElectric font-medium transition-colors flex items-center gap-3"><i data-lucide="sparkles" class="w-4 h-4"></i> Why Partner With Us</a>
+                        <a href="#about" class="mobile-nav-link px-4 py-3 rounded-xl text-slate-200 hover:bg-cyanCore/10 hover:text-cyanElectric font-medium transition-colors flex items-center gap-3"><i data-lucide="building-2" class="w-4 h-4"></i> About Microtech365</a>
+                        <a href="#value" class="mobile-nav-link px-4 py-3 rounded-xl text-slate-200 hover:bg-cyanCore/10 hover:text-cyanElectric font-medium transition-colors flex items-center gap-3"><i data-lucide="trending-up" class="w-4 h-4"></i> Value Optimization</a>
+                        <a href="#services" class="mobile-nav-link px-4 py-3 rounded-xl text-slate-200 hover:bg-cyanCore/10 hover:text-cyanElectric font-medium transition-colors flex items-center gap-3"><i data-lucide="layers" class="w-4 h-4"></i> IT &amp; Enterprise Services</a>
+                        <a href="#helpdesk" class="mobile-nav-link px-4 py-3 rounded-xl text-slate-200 hover:bg-cyanCore/10 hover:text-cyanElectric font-medium transition-colors flex items-center gap-3"><i data-lucide="life-buoy" class="w-4 h-4"></i> Helpdesk &amp; Support</a>
+                        <a href="#contact" class="mobile-nav-link px-4 py-3 rounded-xl text-slate-200 hover:bg-cyanCore/10 hover:text-cyanElectric font-medium transition-colors flex items-center gap-3"><i data-lucide="map-pin" class="w-4 h-4"></i> Contact &amp; Locations</a>
+                    </nav>
+                </div>
+
+                <div class="space-y-3 pt-6 border-t border-slate-800">
+                    <div class="text-xs text-slate-400 space-y-1">
+                        <div class="font-semibold text-white">Locations</div>
+                        <div>Paducah, KY, USA</div>
+                        <div>Islamabad, Pakistan</div>
+                    </div>
+                    <a href="mailto:microtech365official@outlook.com" class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-gradient-to-r from-cyanCore to-royal text-white font-semibold text-sm">
+                        <i data-lucide="mail" class="w-4 h-4"></i>
+                        Email Support
+                    </a>
+                    <button type="button" onclick="copyEmail()" class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 hover:text-cyanElectric font-medium text-xs cursor-pointer">
+                        <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                        Copy Email Address
+                    </button>
+                </div>
+            </aside>
+        </div>
+
+        <!-- ======================================================= -->
+        <!-- HERO SECTION WITH INTERACTIVE 3D GYROSCOPE CORE         -->
+        <!-- ======================================================= -->
+        <section id="hero" class="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 pb-20 lg:pb-28">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+                <!-- Left Content Column -->
+                <div class="lg:col-span-7 space-y-7 reveal active">
+                    <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full glass-card border-cyanElectric/30 text-xs sm:text-sm font-medium text-cyanElectric">
+                        <span class="relative flex h-2.5 w-2.5">
+                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyanElectric opacity-75"></span>
+                            <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-cyanElectric"></span>
+                        </span>
+                        Next-Gen Enterprise Infrastructure
+                    </div>
+
+                    <h1 class="font-display font-bold text-4xl sm:text-5xl lg:text-6xl xl:text-[4.25rem] leading-[1.08] tracking-tight text-white">
+                        Empowering Organizations With
+                        <span class="text-gradient-cyber">365 Tech Precision</span>
+                    </h1>
+
+                    <p class="text-base sm:text-lg text-slate-300 leading-relaxed max-w-2xl">
+                        Microtech365 architects resilient enterprise ecosystems through <span class="text-white font-medium">Cloud Architecture</span>, <span class="text-white font-medium">Dynamics 365</span>, <span class="text-white font-medium">Cybersecurity Management</span>, and <span class="text-white font-medium">Enterprise Productivity Solutions</span> — engineered from Paducah, KY, USA &amp; Islamabad, Pakistan.
                     </p>
-                    <p class="text-xs text-gray-500">Paducah, KY, USA | Islamabad, Pakistan</p>
-                    <div class="inline-flex items-center space-x-2.5 px-3 py-2 rounded-lg bg-darkbg-900/80 border border-gray-700/80">
-                        <svg class="w-7 h-7 shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-label="SECP Logo">
-                            <circle cx="24" cy="24" r="22" fill="#065f46" stroke="#f59e0b" stroke-width="2"/>
-                            <path d="M24 10L34 15V25C34 31.5 29.5 36.2 24 38C18.5 36.2 14 31.5 14 25V15L24 10Z" fill="#047857" stroke="#fbbf24" stroke-width="1.5"/>
-                            <text x="24" y="27" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-size="8.5" font-weight="800" letter-spacing="0.5">SECP</text>
-                        </svg>
-                        <div class="leading-tight">
-                            <p class="text-[11px] font-semibold text-white">Registered with SECP</p>
-                            <p class="text-[9px] text-gray-400">Securities & Exchange Commission of Pakistan</p>
+
+                    <!-- Action Buttons (Zero Forms) -->
+                    <div class="flex flex-wrap items-center gap-3 sm:gap-4 pt-1">
+                        <a href="#services" class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl bg-gradient-to-r from-cyanCore to-royal hover:from-cyanElectric hover:to-cobalt text-white font-semibold shadow-xl shadow-royal/25 hover:shadow-cyanElectric/40 transition-all hover:-translate-y-0.5">
+                            <i data-lucide="cpu" class="w-5 h-5"></i>
+                            <span>Explore 365 Services</span>
+                        </a>
+                        <a href="mailto:microtech365official@outlook.com" class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-xl glass-card hover:border-cyanElectric/50 text-white font-semibold transition-all hover:-translate-y-0.5">
+                            <i data-lucide="send" class="w-4 h-4 text-cyanElectric"></i>
+                            <span>Start Direct Email</span>
+                        </a>
+                        <button type="button" onclick="copyEmail()" class="inline-flex items-center gap-2 px-4 py-3.5 rounded-xl bg-slate-900/70 border border-slate-700/80 hover:border-cyanElectric/50 text-slate-300 hover:text-cyanElectric text-sm font-medium transition-all cursor-pointer">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                            <span class="hidden sm:inline">Copy Email</span>
+                        </button>
+                    </div>
+
+                    <!-- Operational Pillars Pills -->
+                    <div class="flex flex-wrap gap-2.5 pt-2">
+                        <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slateDeep/80 border border-slate-800 text-xs font-medium text-slate-200">
+                            <i data-lucide="cloud" class="w-4 h-4 text-cyanElectric"></i>
+                            Microsoft 365 Architecture
+                        </span>
+                        <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slateDeep/80 border border-slate-800 text-xs font-medium text-slate-200">
+                            <i data-lucide="workflow" class="w-4 h-4 text-cobalt"></i>
+                            Dynamics 365 Integration
+                        </span>
+                        <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-slateDeep/80 border border-slate-800 text-xs font-medium text-slate-200">
+                            <i data-lucide="shield-check" class="w-4 h-4 text-cyanCore"></i>
+                            Proactive Defense
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Right Column: Interactive 3D Gyroscope Core -->
+                <div class="lg:col-span-5 relative reveal active">
+                    <div class="relative w-full h-[340px] sm:h-[420px] lg:h-[480px] rounded-3xl glass-card p-2 border-cyanElectric/20 overflow-hidden">
+                        <canvas id="hero-3d-canvas" aria-label="Interactive 3D Enterprise Core Gyroscope"></canvas>
+
+                        <!-- Floating HUD Labels over 3D Core -->
+                        <div class="absolute top-4 left-4 right-4 flex items-center justify-between pointer-events-none">
+                            <span class="px-2.5 py-1 rounded-lg bg-obsidian/80 border border-cyanElectric/30 text-[10px] font-display uppercase tracking-widest text-cyanElectric">
+                                CORE.365 // LIVE
+                            </span>
+                            <span class="px-2.5 py-1 rounded-lg bg-obsidian/80 border border-slate-700/80 text-[10px] text-slate-400">
+                                Drag to rotate 3D
+                            </span>
+                        </div>
+                        <div class="absolute bottom-4 left-4 right-4 flex items-center justify-between pointer-events-none text-[11px] text-slate-300">
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-obsidian/80 border border-slate-800">
+                                <i data-lucide="globe" class="w-3.5 h-3.5 text-cyanElectric"></i>
+                                US &amp; PK Nodes Synced
+                            </span>
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-obsidian/80 border border-emerald-500/30 text-emerald-300">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                                Telemetry Active
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Animated Telemetry Stats Strip -->
+            <div class="mt-14 grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 reveal">
+                <div class="glass-card tilt-card rounded-2xl p-6">
+                    <div class="tilt-inner flex items-center justify-between">
+                        <div>
+                            <div class="font-display font-bold text-3xl sm:text-4xl text-white">
+                                <span class="counter" data-target="99.9" data-decimals="1">0</span><span class="text-cyanElectric">%</span>
+                            </div>
+                            <div class="text-sm text-slate-400 mt-1 font-medium">Reliability Target</div>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-cyanCore/10 border border-cyanCore/30 flex items-center justify-center text-cyanElectric">
+                            <i data-lucide="activity" class="w-6 h-6"></i>
                         </div>
                     </div>
                 </div>
 
-                <div>
-                    <h4 class="text-white font-semibold text-sm mb-4">Navigation</h4>
-                    <ul class="space-y-2 text-xs text-gray-400">
-                        <li><button onclick="switchPage('home')" class="hover:text-brand-500 transition-colors">Home</button></li>
-                        <li><button onclick="switchPage('about')" class="hover:text-brand-500 transition-colors">About Us</button></li>
-                        <li><button onclick="switchPage('services')" class="hover:text-brand-500 transition-colors">Our Services</button></li>
-                        <li><button onclick="switchPage('affordability')" class="hover:text-brand-500 transition-colors">Affordability</button></li>
-                        <li><button onclick="switchPage('helpdesk')" class="hover:text-brand-500 transition-colors">Helpdesk</button></li>
-                        <li><button onclick="switchPage('contact')" class="hover:text-brand-500 transition-colors">Contact Us</button></li>
-                    </ul>
-                </div>
-
-                <div>
-                    <h4 class="text-white font-semibold text-sm mb-4">Legal Policies</h4>
-                    <ul class="space-y-2 text-xs text-gray-400">
-                        <li><button onclick="switchPage('privacy')" class="hover:text-brand-500 transition-colors">Privacy Policy</button></li>
-                        <li><button onclick="switchPage('terms')" class="hover:text-brand-500 transition-colors">Terms of Service</button></li>
-                        <li><button onclick="switchPage('cookie')" class="hover:text-brand-500 transition-colors">Cookie Policy</button></li>
-                    </ul>
-                </div>
-
-                <div>
-                    <h4 class="text-white font-semibold text-sm mb-4">Connect With Us</h4>
-                    <div class="flex flex-wrap gap-3 mb-4">
-                        <a href="https://github.com/Microtech-365" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-lg bg-darkbg-700 border border-gray-700 flex items-center justify-center text-gray-300 hover:text-brand-500 hover:border-brand-500 transition-all"><i class="fa-brands fa-github"></i></a>
-                        <a href="https://www.linkedin.com/company/microtech-365" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-lg bg-darkbg-700 border border-gray-700 flex items-center justify-center text-gray-300 hover:text-brand-500 hover:border-brand-500 transition-all"><i class="fa-brands fa-linkedin-in"></i></a>
-                        <a href="https://www.behance.net/microtech365" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-lg bg-darkbg-700 border border-gray-700 flex items-center justify-center text-gray-300 hover:text-brand-500 hover:border-brand-500 transition-all"><i class="fa-brands fa-behance"></i></a>
-                        <a href="https://codepen.io/microtech365" target="_blank" rel="noopener noreferrer" class="w-9 h-9 rounded-lg bg-darkbg-700 border border-gray-700 flex items-center justify-center text-gray-300 hover:text-brand-500 hover:border-brand-500 transition-all"><i class="fa-brands fa-codepen"></i></a>
+                <div class="glass-card tilt-card rounded-2xl p-6">
+                    <div class="tilt-inner flex items-center justify-between">
+                        <div>
+                            <div class="font-display font-bold text-3xl sm:text-4xl text-white">
+                                <span class="counter" data-target="365" data-decimals="0">0</span> <span class="text-cobalt text-xl font-semibold">Days</span>
+                            </div>
+                            <div class="text-sm text-slate-400 mt-1 font-medium">Continuous Security</div>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-royal/15 border border-royal/35 flex items-center justify-center text-cobalt">
+                            <i data-lucide="shield" class="w-6 h-6"></i>
+                        </div>
                     </div>
-                    <p class="text-xs text-gray-400">Direct Email Contact:</p>
-                    <a href="mailto:microtech365official@outlook.com" class="text-xs text-brand-500 hover:underline break-all">microtech365official@outlook.com</a>
+                </div>
+
+                <div class="glass-card tilt-card rounded-2xl p-6">
+                    <div class="tilt-inner flex items-center justify-between">
+                        <div>
+                            <div class="font-display font-bold text-3xl sm:text-4xl text-white">
+                                <span class="counter" data-target="100" data-decimals="0">0</span><span class="text-cyanElectric">%</span>
+                            </div>
+                            <div class="text-sm text-slate-400 mt-1 font-medium">Cost Transparency</div>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-cyanElectric/10 border border-cyanElectric/30 flex items-center justify-center text-cyanElectric">
+                            <i data-lucide="eye" class="w-6 h-6"></i>
+                        </div>
+                    </div>
                 </div>
             </div>
+        </section>
 
-            <div class="pt-8 border-t border-gray-800 text-center text-xs text-gray-500 flex flex-col sm:flex-row justify-between items-center gap-4">
-                <p>&copy; 2026 Microtech365. All Rights Reserved.</p>
-                <p>Paducah, KY, USA | Islamabad, Pakistan | Operating Hours: Mon – Sat 9:00 am – 5:00 pm</p>
+        <!-- ======================================================= -->
+        <!-- WHY PARTNER WITH MICROTECH365?                          -->
+        <!-- ======================================================= -->
+        <section id="why" class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+            <div class="text-center max-w-3xl mx-auto mb-14 reveal">
+                <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-cyanElectric mb-3">
+                    <i data-lucide="sparkles" class="w-4 h-4"></i> Strategic Advantage
+                </div>
+                <h2 class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-white tracking-tight">
+                    Why Partner With <span class="text-gradient-cyber">Microtech365</span>?
+                </h2>
+                <p class="text-slate-400 mt-4 text-base sm:text-lg">
+                    Built for modern organizations demanding enterprise-grade execution without bloated overhead or opaque billing.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 reveal">
+                <div class="glass-card tilt-card rounded-3xl p-7 sm:p-8 flex flex-col justify-between">
+                    <div class="tilt-inner">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyanCore/20 to-royal/20 border border-cyanElectric/30 flex items-center justify-center text-cyanElectric mb-6">
+                            <i data-lucide="wallet" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-white mb-3">Transparent &amp; Cost-Effective</h3>
+                        <p class="text-slate-400 leading-relaxed text-sm sm:text-base">
+                            Clear engineering scopes, zero hidden retainers, and architecture tailored strictly to what drives measurable ROI for your organization.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="glass-card tilt-card rounded-3xl p-7 sm:p-8 flex flex-col justify-between">
+                    <div class="tilt-inner">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-royal/20 to-cobalt/20 border border-cobalt/35 flex items-center justify-center text-cobalt mb-6">
+                            <i data-lucide="headphones" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-white mb-3">Dedicated Helpdesk Support</h3>
+                        <p class="text-slate-400 leading-relaxed text-sm sm:text-base">
+                            Direct engineer-to-client email escalation with zero automated runaround. Timely ticket logging, deep assessment, and decisive resolution.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="glass-card tilt-card rounded-3xl p-7 sm:p-8 flex flex-col justify-between">
+                    <div class="tilt-inner">
+                        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyanElectric/20 to-cyanCore/10 border border-cyanCore/35 flex items-center justify-center text-cyanElectric mb-6">
+                            <i data-lucide="shield-alert" class="w-7 h-7"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-white mb-3">Proactive Cyber Defense</h3>
+                        <p class="text-slate-400 leading-relaxed text-sm sm:text-base">
+                            Zero-trust access controls, forensic log auditing, and continuous endpoint hardening designed to stop threats before they disrupt operations.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- ABOUT MICROTECH365 — SPATIAL BENTO GRID                 -->
+        <!-- ======================================================= -->
+        <section id="about" class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 reveal">
+                <!-- Our Mission Card -->
+                <div class="lg:col-span-7 glass-card tilt-card rounded-3xl p-8 sm:p-10 flex flex-col justify-between">
+                    <div class="tilt-inner space-y-6">
+                        <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-cyanElectric">
+                            <i data-lucide="compass" class="w-4 h-4"></i> About Microtech365
+                        </div>
+                        <h2 class="font-display font-bold text-3xl sm:text-4xl text-white tracking-tight">
+                            Our Mission
+                        </h2>
+                        <p class="text-slate-300 text-base sm:text-lg leading-relaxed">
+                            We bridge enterprise cloud ambition with disciplined technical execution. Operating from <strong class="text-white">Paducah, KY, USA</strong> and <strong class="text-white">Islamabad, Pakistan</strong>, Microtech365 equips growing enterprises with secure Microsoft 365 foundations, automated Dynamics 365 workflows, and resilient infrastructure.
+                        </p>
+                        <blockquote class="relative pl-5 border-l-2 border-cyanElectric py-1">
+                            <p class="font-display text-lg sm:text-xl text-white italic leading-relaxed">
+                                “Technology standardizes excellence when deployed with precision, accessibility, and clear architecture.”
+                            </p>
+                        </blockquote>
+                    </div>
+
+                    <!-- Mini Pillars inside Mission Bento -->
+                    <div class="tilt-inner grid grid-cols-1 sm:grid-cols-3 gap-4 mt-8 pt-6 border-t border-slate-800/80">
+                        <div class="p-4 rounded-2xl bg-obsidian/60 border border-slate-800/80">
+                            <div class="flex items-center gap-2 text-cyanElectric font-semibold text-sm mb-1">
+                                <i data-lucide="lock" class="w-4 h-4"></i> Security First
+                            </div>
+                            <p class="text-xs text-slate-400">Zero-trust policies embedded into every layer.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-obsidian/60 border border-slate-800/80">
+                            <div class="flex items-center gap-2 text-cobalt font-semibold text-sm mb-1">
+                                <i data-lucide="cpu" class="w-4 h-4"></i> Modern Stack
+                            </div>
+                            <p class="text-xs text-slate-400">Microsoft 365, Dynamics 365 &amp; automated scripting.</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-obsidian/60 border border-slate-800/80">
+                            <div class="flex items-center gap-2 text-cyanCore font-semibold text-sm mb-1">
+                                <i data-lucide="message-square-code" class="w-4 h-4"></i> Direct Communication
+                            </div>
+                            <p class="text-xs text-slate-400">Clear email threads directly with technical leads.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Company Operations Snapshot Card -->
+                <div class="lg:col-span-5 glass-card tilt-card rounded-3xl p-8 sm:p-10 flex flex-col justify-between border-royal/30">
+                    <div class="tilt-inner">
+                        <div class="flex items-center justify-between mb-6">
+                            <h3 class="font-display font-bold text-2xl text-white">Company Operations Snapshot</h3>
+                            <span class="px-2.5 py-1 rounded-lg bg-cyanCore/10 border border-cyanCore/30 text-cyanElectric text-[10px] font-bold uppercase tracking-wider">LIVE</span>
+                        </div>
+
+                        <div class="space-y-4">
+                            <div class="p-4 rounded-2xl bg-obsidian/70 border border-slate-800/90">
+                                <div class="flex items-center gap-2 text-xs uppercase tracking-wider text-slate-400 mb-2">
+                                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-cyanElectric"></i> Global Locations
+                                </div>
+                                <div class="space-y-1.5 text-sm font-medium text-white">
+                                    <div class="flex items-center justify-between">
+                                        <span>Paducah, KY, USA</span>
+                                        <span class="text-[10px] px-2 py-0.5 rounded bg-royal/20 text-cobalt border border-royal/30">US HQ</span>
+                                    </div>
+                                    <div class="flex items-center justify-between">
+                                        <span>Islamabad, Pakistan</span>
+                                        <span class="text-[10px] px-2 py-0.5 rounded bg-cyanCore/15 text-cyanElectric border border-cyanCore/30">PK Hub</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="p-4 rounded-2xl bg-obsidian/70 border border-slate-800/90">
+                                <div class="flex items-center gap-2 text-xs uppercase tracking-wider text-slate-400 mb-1.5">
+                                    <i data-lucide="mail" class="w-3.5 h-3.5 text-cyanElectric"></i> Primary Email
+                                </div>
+                                <div class="flex items-center justify-between gap-2 flex-wrap">
+                                    <a href="mailto:microtech365official@outlook.com" class="text-sm font-semibold text-cyanElectric hover:underline break-all">
+                                        microtech365official@outlook.com
+                                    </a>
+                                    <button type="button" onclick="copyEmail()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-white transition-colors cursor-pointer inline-flex items-center gap-1">
+                                        <i data-lucide="copy" class="w-3 h-3"></i> Copy
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-2 gap-3">
+                                <div class="p-4 rounded-2xl bg-obsidian/70 border border-slate-800/90">
+                                    <div class="text-xs uppercase tracking-wider text-slate-400 mb-1">Operating Days</div>
+                                    <div class="text-sm font-bold text-white">Mon – Sat</div>
+                                    <div class="text-[11px] text-rose-400 mt-0.5">Sun: CLOSED</div>
+                                </div>
+                                <div class="p-4 rounded-2xl bg-obsidian/70 border border-slate-800/90">
+                                    <div class="text-xs uppercase tracking-wider text-slate-400 mb-1">Operating Hours</div>
+                                    <div class="text-sm font-bold text-white">9:00 am – 5:00 pm</div>
+                                    <div class="text-[11px] text-emerald-400 mt-0.5">Local Business Hrs</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- VALUE OPTIMIZATION                                      -->
+        <!-- ======================================================= -->
+        <section id="value" class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12 reveal">
+                <div>
+                    <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-cyanElectric mb-3">
+                        <i data-lucide="trending-up" class="w-4 h-4"></i> Value Optimization
+                    </div>
+                    <h2 class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-white tracking-tight">
+                        Enterprise Power, <span class="text-gradient-cyber">Budget Intelligence</span>
+                    </h2>
+                </div>
+                <p class="text-slate-400 max-w-md text-sm sm:text-base">
+                    Precision engineering removes waste while accelerating reliability across every seat, server, and workflow.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 reveal">
+                <div class="glass-card tilt-card rounded-3xl p-8 relative">
+                    <div class="tilt-inner">
+                        <div class="font-display text-5xl font-bold text-slate-800/90 group-hover:text-cyanElectric transition-colors mb-4">01</div>
+                        <h3 class="font-display font-bold text-xl text-white mb-3">Zero Overhead Bloat</h3>
+                        <p class="text-slate-400 text-sm sm:text-base leading-relaxed">
+                            Lean, automated deployments eliminate redundant licenses, clunky legacy middleware, and unnecessary administrative drag.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="glass-card tilt-card rounded-3xl p-8 relative border-cyanElectric/25">
+                    <div class="tilt-inner">
+                        <div class="font-display text-5xl font-bold text-cyanElectric/30 mb-4">02</div>
+                        <h3 class="font-display font-bold text-xl text-white mb-3">Transparent Cost Structure</h3>
+                        <p class="text-slate-400 text-sm sm:text-base leading-relaxed">
+                            Predictable, itemized scopes with 100% visibility into licensing, cloud resources, and engineering hours before work begins.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="glass-card tilt-card rounded-3xl p-8 relative">
+                    <div class="tilt-inner">
+                        <div class="font-display text-5xl font-bold text-royal/40 mb-4">03</div>
+                        <h3 class="font-display font-bold text-xl text-white mb-3">Scalable Architecture</h3>
+                        <p class="text-slate-400 text-sm sm:text-base leading-relaxed">
+                            Modular cloud and Dynamics 365 foundations built to expand effortlessly as your users, branches, and compliance needs grow.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- COMPREHENSIVE IT & ENTERPRISE SERVICES (INTERACTIVE)    -->
+        <!-- ======================================================= -->
+        <section id="services" class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+            <div class="text-center max-w-3xl mx-auto mb-10 reveal">
+                <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-cyanElectric mb-3">
+                    <i data-lucide="layers" class="w-4 h-4"></i> Service Catalog
+                </div>
+                <h2 class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-white tracking-tight">
+                    Comprehensive IT &amp; <span class="text-gradient-cyber">Enterprise Services</span>
+                </h2>
+                <p class="text-slate-400 mt-4 text-base">
+                    Filter our specialized practice areas below to explore how Microtech365 strengthens every layer of your technology stack.
+                </p>
+            </div>
+
+            <!-- Interactive Category Filter Tabs -->
+            <div class="flex flex-wrap items-center justify-center gap-2 sm:gap-3 mb-10 reveal" role="tablist" aria-label="Service Categories">
+                <button type="button" data-filter="all" class="service-tab active-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-gradient-to-r from-cyanCore to-royal text-white shadow-lg shadow-cyanCore/20 cursor-pointer">
+                    All Services (6)
+                </button>
+                <button type="button" data-filter="cloud" class="service-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slateDeep/80 border border-slate-800 text-slate-300 hover:border-cyanElectric/40 hover:text-white cursor-pointer">
+                    Cloud &amp; M365
+                </button>
+                <button type="button" data-filter="erp" class="service-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slateDeep/80 border border-slate-800 text-slate-300 hover:border-cyanElectric/40 hover:text-white cursor-pointer">
+                    Dynamics 365
+                </button>
+                <button type="button" data-filter="security" class="service-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slateDeep/80 border border-slate-800 text-slate-300 hover:border-cyanElectric/40 hover:text-white cursor-pointer">
+                    Security &amp; Forensics
+                </button>
+                <button type="button" data-filter="infra" class="service-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slateDeep/80 border border-slate-800 text-slate-300 hover:border-cyanElectric/40 hover:text-white cursor-pointer">
+                    Infrastructure &amp; Support
+                </button>
+            </div>
+
+            <!-- 6 Service 3D Tilt Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 reveal" id="services-grid">
+                <!-- 1. Microsoft 365 Solutions -->
+                <article data-category="cloud" class="service-card glass-card tilt-card rounded-3xl p-7 flex flex-col justify-between">
+                    <div class="tilt-inner">
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="w-12 h-12 rounded-2xl bg-cyanCore/15 border border-cyanCore/30 flex items-center justify-center text-cyanElectric">
+                                <i data-lucide="cloud" class="w-6 h-6"></i>
+                            </div>
+                            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-800/80 text-cyanElectric border border-slate-700">Cloud</span>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-white mb-3">Microsoft 365 Solutions</h3>
+                        <ul class="space-y-2.5 text-sm text-slate-300">
+                            <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-cyanElectric shrink-0 mt-0.5"></i> Tenant Management &amp; Administration</li>
+                            <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-cyanElectric shrink-0 mt-0.5"></i> Data Migration &amp; Security Rules</li>
+                            <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-cyanElectric shrink-0 mt-0.5"></i> Exchange Online, Teams, SharePoint</li>
+                        </ul>
+                    </div>
+                    <div class="tilt-inner mt-6 pt-4 border-t border-slate-800/80">
+                        <a href="mailto:microtech365official@outlook.com?subject=Inquiry:%20Microsoft%20365%20Solutions" class="inline-flex items-center gap-2 text-xs font-semibold text-cyanElectric hover:text-white transition-colors">
+                            Request Architecture Brief <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- 2. Dynamics 365 Engineering -->
+                <article data-category="erp" class="service-card glass-card tilt-card rounded-3xl p-7 flex flex-col justify-between">
+                    <div class="tilt-inner">
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="w-12 h-12 rounded-2xl bg-royal/20 border border-royal/35 flex items-center justify-center text-cobalt">
+                                <i data-lucide="workflow" class="w-6 h-6"></i>
+                            </div>
+                            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-800/80 text-cobalt border border-slate-700">ERP / AL</span>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-white mb-3">Dynamics 365 Engineering</h3>
+                        <ul class="space-y-2.5 text-sm text-slate-300">
+                            <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-cobalt shrink-0 mt-0.5"></i> Business Central Development</li>
+                            <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-cobalt shrink-0 mt-0.5"></i> Custom AL Report Programming</li>
+                            <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-cobalt shrink-0 mt-0.5"></i> Job Queue Entry Scheduling</li>
+                            <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-cobalt shrink-0 mt-0.5"></i> Process Automation &amp; Workflows</li>
+                        </ul>
+                    </div>
+                    <div class="tilt-inner mt-6 pt-4 border-t border-slate-800/80">
+                        <a href="mailto:microtech365official@outlook.com?subject=Inquiry:%20Dynamics%20365%20Engineering" class="inline-flex items-center gap-2 text-xs font-semibold text-cobalt hover:text-white transition-colors">
+                            Discuss Business Central <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- 3. Cybersecurity & Forensics -->
+                <article data-category="security" class="service-card glass-card tilt-card rounded-3xl p-7 flex flex-col justify-between">
+                    <div class="tilt-inner">
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="w-12 h-12 rounded-2xl bg-cyanElectric/15 border border-cyanElectric/30 flex items-center justify-center text-cyanElectric">
+                                <i data-lucide="shield-check" class="w-6 h-6"></i>
+                            </div>
+                            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-800/80 text-cyanElectric border border-slate-700">Defense</span>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-white mb-3">Cybersecurity &amp; Forensics</h3>
+                        <ul class="space-y-2.5 text-sm text-slate-300">
+                            <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-cyanElectric shrink-0 mt-0.5"></i> Zero-Trust Architecture &amp; Policies</li>
+                            <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-cyanElectric shrink-0 mt-0.5"></i> Firewall Log Reviews</li>
+                            <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-cyanElectric shrink-0 mt-0.5"></i> Log Analysis &amp; Route Auditing</li>
+                            <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-cyanElectric shrink-0 mt-0.5"></i> Endpoint &amp; Access Hardening</li>
+                        </ul>
+                    </div>
+                    <div class="tilt-inner mt-6 pt-4 border-t border-slate-800/80">
+                        <a href="mailto:microtech365official@outlook.com?subject=Inquiry:%20Cybersecurity%20%26%20Forensics" class="inline-flex items-center gap-2 text-xs font-semibold text-cyanElectric hover:text-white transition-colors">
+                            Schedule Security Audit <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- 4. Network & Scripting -->
+                <article data-category="infra" class="service-card glass-card tilt-card rounded-3xl p-7 flex flex-col justify-between">
+                    <div class="tilt-inner">
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="w-12 h-12 rounded-2xl bg-royal/20 border border-royal/35 flex items-center justify-center text-cobalt">
+                                <i data-lucide="terminal" class="w-6 h-6"></i>
+                            </div>
+                            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-800/80 text-cobalt border border-slate-700">Automation</span>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-white mb-3">Network &amp; Scripting</h3>
+                        <ul class="space-y-2.5 text-sm text-slate-300">
+                            <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-cobalt shrink-0 mt-0.5"></i> Automation &amp; Batch Scripting</li>
+                            <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-cobalt shrink-0 mt-0.5"></i> Share Mapping &amp; Drive Policy</li>
+                            <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-cobalt shrink-0 mt-0.5"></i> Domain Policies &amp; Governance</li>
+                        </ul>
+                    </div>
+                    <div class="tilt-inner mt-6 pt-4 border-t border-slate-800/80">
+                        <a href="mailto:microtech365official@outlook.com?subject=Inquiry:%20Network%20%26%20Scripting" class="inline-flex items-center gap-2 text-xs font-semibold text-cobalt hover:text-white transition-colors">
+                            Automate Operations <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- 5. Print & Output Optimization -->
+                <article data-category="infra" class="service-card glass-card tilt-card rounded-3xl p-7 flex flex-col justify-between">
+                    <div class="tilt-inner">
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="w-12 h-12 rounded-2xl bg-cyanCore/15 border border-cyanCore/30 flex items-center justify-center text-cyanElectric">
+                                <i data-lucide="printer" class="w-6 h-6"></i>
+                            </div>
+                            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-800/80 text-cyanElectric border border-slate-700">Output</span>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-white mb-3">Print &amp; Output Optimization</h3>
+                        <ul class="space-y-2.5 text-sm text-slate-300">
+                            <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-cyanElectric shrink-0 mt-0.5"></i> PostScript &amp; Driver Setup</li>
+                            <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-cyanElectric shrink-0 mt-0.5"></i> ICM &amp; Color Calibration</li>
+                            <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-cyanElectric shrink-0 mt-0.5"></i> DPI Resolution Tuning</li>
+                        </ul>
+                    </div>
+                    <div class="tilt-inner mt-6 pt-4 border-t border-slate-800/80">
+                        <a href="mailto:microtech365official@outlook.com?subject=Inquiry:%20Print%20%26%20Output%20Optimization" class="inline-flex items-center gap-2 text-xs font-semibold text-cyanElectric hover:text-white transition-colors">
+                            Optimize Print Fleet <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                        </a>
+                    </div>
+                </article>
+
+                <!-- 6. Dedicated Email Support -->
+                <article data-category="infra" class="service-card glass-card tilt-card rounded-3xl p-7 flex flex-col justify-between">
+                    <div class="tilt-inner">
+                        <div class="flex items-center justify-between mb-5">
+                            <div class="w-12 h-12 rounded-2xl bg-royal/20 border border-royal/35 flex items-center justify-center text-cobalt">
+                                <i data-lucide="mail-check" class="w-6 h-6"></i>
+                            </div>
+                            <span class="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-800/80 text-cobalt border border-slate-700">Helpdesk</span>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-white mb-3">Dedicated Email Support</h3>
+                        <ul class="space-y-2.5 text-sm text-slate-300">
+                            <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-cobalt shrink-0 mt-0.5"></i> Direct Support Escalation</li>
+                            <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-cobalt shrink-0 mt-0.5"></i> Timely Ticket Resolution</li>
+                            <li class="flex items-start gap-2.5"><i data-lucide="check-circle-2" class="w-4 h-4 text-cobalt shrink-0 mt-0.5"></i> Mon – Sat: 9:00 am – 5:00 pm</li>
+                        </ul>
+                    </div>
+                    <div class="tilt-inner mt-6 pt-4 border-t border-slate-800/80">
+                        <a href="mailto:microtech365official@outlook.com?subject=Support%20Ticket:%20Dedicated%20Email%20Support" class="inline-flex items-center gap-2 text-xs font-semibold text-cobalt hover:text-white transition-colors">
+                            Open Direct Ticket <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+                        </a>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- HELPDESK & SUPPORT (NO FORMS — 3-STEP + FAQ ACCORDION)  -->
+        <!-- ======================================================= -->
+        <section id="helpdesk" class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+            <div class="glass-card rounded-[2rem] p-7 sm:p-10 lg:p-12 border-cyanElectric/20 reveal">
+                <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+                    <!-- Left: 3-Step Direct Email Support Framework -->
+                    <div class="lg:col-span-6 space-y-6">
+                        <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-cyanElectric">
+                            <i data-lucide="life-buoy" class="w-4 h-4"></i> Helpdesk &amp; Support
+                        </div>
+                        <h2 class="font-display font-bold text-3xl sm:text-4xl text-white tracking-tight">
+                            Direct Email Support Framework
+                        </h2>
+                        <p class="text-slate-400 text-sm sm:text-base">
+                            Skip slow web forms. Our zero-friction support workflow connects you directly with Microtech365 engineers.
+                        </p>
+
+                        <div class="space-y-4 pt-2">
+                            <div class="flex items-start gap-4 p-4 rounded-2xl bg-obsidian/70 border border-slate-800">
+                                <div class="w-9 h-9 rounded-xl bg-cyanCore/15 border border-cyanCore/30 flex items-center justify-center font-display font-bold text-cyanElectric shrink-0">1</div>
+                                <div>
+                                    <h3 class="font-semibold text-white">Submit via Email</h3>
+                                    <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Send your issue summary, error logs, or scope directly to <span class="text-cyanElectric">microtech365official@outlook.com</span>.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4 p-4 rounded-2xl bg-obsidian/70 border border-slate-800">
+                                <div class="w-9 h-9 rounded-xl bg-royal/20 border border-royal/35 flex items-center justify-center font-display font-bold text-cobalt shrink-0">2</div>
+                                <div>
+                                    <h3 class="font-semibold text-white">Ticket Logging &amp; Assessment</h3>
+                                    <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Your request is logged immediately, prioritized, and routed to the right specialist engineer.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-4 p-4 rounded-2xl bg-obsidian/70 border border-slate-800">
+                                <div class="w-9 h-9 rounded-xl bg-cyanElectric/15 border border-cyanElectric/30 flex items-center justify-center font-display font-bold text-cyanElectric shrink-0">3</div>
+                                <div>
+                                    <h3 class="font-semibold text-white">Direct Resolution</h3>
+                                    <p class="text-xs sm:text-sm text-slate-400 mt-0.5">Receive actionable diagnostics, remote remediation, and verified closure directly inside your thread.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="flex flex-wrap gap-3 pt-2">
+                            <a href="mailto:microtech365official@outlook.com?subject=Helpdesk%20Support%20Request" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-gradient-to-r from-cyanCore to-royal text-white font-semibold text-sm shadow-lg shadow-royal/25 hover:opacity-95 transition-opacity">
+                                <i data-lucide="mail" class="w-4 h-4"></i>
+                                Send Support Email
+                            </a>
+                            <button type="button" onclick="copyEmail()" class="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 hover:border-cyanElectric/50 hover:text-cyanElectric font-semibold text-sm transition-colors cursor-pointer">
+                                <i data-lucide="copy" class="w-4 h-4"></i>
+                                Copy Address
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right: Interactive Accordion FAQ -->
+                    <div class="lg:col-span-6 space-y-4">
+                        <h3 class="font-display font-bold text-xl text-white mb-4 flex items-center gap-2">
+                            <i data-lucide="help-circle" class="w-5 h-5 text-cyanElectric"></i> Frequently Asked Questions
+                        </h3>
+
+                        <div class="accordion-item open rounded-2xl bg-obsidian/70 border border-slate-800 overflow-hidden">
+                            <button type="button" class="accordion-trigger w-full px-5 py-4 text-left flex items-center justify-between gap-4 cursor-pointer">
+                                <span class="font-semibold text-sm sm:text-base text-white">What are your operating hours?</span>
+                                <i data-lucide="chevron-down" class="accordion-icon w-5 h-5 text-slate-400 transition-transform duration-300 shrink-0"></i>
+                            </button>
+                            <div class="accordion-content">
+                                <div class="accordion-inner px-5 pb-4 text-sm text-slate-400 leading-relaxed">
+                                    We operate <strong class="text-white">Monday – Saturday, 9:00 am – 5:00 pm</strong> (Sunday: <span class="text-rose-400 font-semibold">CLOSED</span>), serving clients across both <strong class="text-white">Paducah, KY, USA</strong> and <strong class="text-white">Islamabad, Pakistan</strong>.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item rounded-2xl bg-obsidian/70 border border-slate-800 overflow-hidden">
+                            <button type="button" class="accordion-trigger w-full px-5 py-4 text-left flex items-center justify-between gap-4 cursor-pointer">
+                                <span class="font-semibold text-sm sm:text-base text-white">What information should I include in my support email?</span>
+                                <i data-lucide="chevron-down" class="accordion-icon w-5 h-5 text-slate-400 transition-transform duration-300 shrink-0"></i>
+                            </button>
+                            <div class="accordion-content">
+                                <div class="accordion-inner px-5 pb-4 text-sm text-slate-400 leading-relaxed">
+                                    To accelerate triage, include your organization name, the affected system (e.g., Microsoft 365, Dynamics 365 Business Central, Firewall/Network, or Print Fleet), a brief summary of the issue, any error screenshots/logs, and your preferred contact window.
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="accordion-item rounded-2xl bg-obsidian/70 border border-slate-800 overflow-hidden">
+                            <button type="button" class="accordion-trigger w-full px-5 py-4 text-left flex items-center justify-between gap-4 cursor-pointer">
+                                <span class="font-semibold text-sm sm:text-base text-white">How fast do you respond to incoming tickets?</span>
+                                <i data-lucide="chevron-down" class="accordion-icon w-5 h-5 text-slate-400 transition-transform duration-300 shrink-0"></i>
+                            </button>
+                            <div class="accordion-content">
+                                <div class="accordion-inner px-5 pb-4 text-sm text-slate-400 leading-relaxed">
+                                    All emails received during Mon – Sat operating hours (9:00 am – 5:00 pm) are acknowledged promptly, logged immediately, and escalated directly to the assigned engineer for timely resolution.
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- CONTACT US & GLOBAL LOCATIONS                           -->
+        <!-- ======================================================= -->
+        <section id="contact" class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-24">
+            <div class="text-center max-w-2xl mx-auto mb-12 reveal">
+                <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-cyanElectric mb-3">
+                    <i data-lucide="radio" class="w-4 h-4"></i> Contact Us
+                </div>
+                <h2 class="font-display font-bold text-3xl sm:text-4xl lg:text-5xl text-white tracking-tight">
+                    Connect With <span class="text-gradient-cyber">Microtech365</span>
+                </h2>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 reveal">
+                <!-- Direct Email Card -->
+                <div class="glass-card tilt-card rounded-3xl p-7 flex flex-col justify-between">
+                    <div class="tilt-inner">
+                        <div class="w-12 h-12 rounded-2xl bg-cyanCore/15 border border-cyanCore/30 flex items-center justify-center text-cyanElectric mb-5">
+                            <i data-lucide="mail" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-white mb-2">Direct Email</h3>
+                        <p class="text-sm text-slate-400 mb-4">Official primary contact for inquiries, quotes, and helpdesk tickets.</p>
+                        <a href="mailto:microtech365official@outlook.com" class="text-sm font-semibold text-cyanElectric hover:underline break-all">
+                            microtech365official@outlook.com
+                        </a>
+                    </div>
+                    <div class="tilt-inner mt-6 flex gap-2">
+                        <a href="mailto:microtech365official@outlook.com" class="flex-1 text-center py-2.5 px-3 rounded-xl bg-cyanCore/20 hover:bg-cyanCore/30 border border-cyanCore/40 text-xs font-semibold text-white transition-colors">
+                            Open Mail App
+                        </a>
+                        <button type="button" onclick="copyEmail()" class="py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition-colors cursor-pointer">
+                            Copy
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Global Locations Card -->
+                <div class="glass-card tilt-card rounded-3xl p-7 flex flex-col justify-between">
+                    <div class="tilt-inner">
+                        <div class="w-12 h-12 rounded-2xl bg-royal/20 border border-royal/35 flex items-center justify-center text-cobalt mb-5">
+                            <i data-lucide="map-pin" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-white mb-2">Global Locations</h3>
+                        <div class="space-y-3 mt-4 text-sm">
+                            <div class="p-3 rounded-xl bg-obsidian/70 border border-slate-800">
+                                <div class="font-semibold text-white">Paducah, KY, USA</div>
+                                <div class="text-xs text-cobalt">United States Headquarters</div>
+                            </div>
+                            <div class="p-3 rounded-xl bg-obsidian/70 border border-slate-800">
+                                <div class="font-semibold text-white">Islamabad, Pakistan</div>
+                                <div class="text-xs text-cyanElectric">Pakistan Operations Hub</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Operating Hours Card -->
+                <div class="glass-card tilt-card rounded-3xl p-7 flex flex-col justify-between">
+                    <div class="tilt-inner">
+                        <div class="w-12 h-12 rounded-2xl bg-cyanElectric/15 border border-cyanElectric/30 flex items-center justify-center text-cyanElectric mb-5">
+                            <i data-lucide="clock" class="w-6 h-6"></i>
+                        </div>
+                        <h3 class="font-display font-bold text-xl text-white mb-2">Operating Hours</h3>
+                        <div class="space-y-2.5 mt-4 text-sm">
+                            <div class="flex items-center justify-between p-3 rounded-xl bg-obsidian/70 border border-slate-800">
+                                <span class="text-slate-300">Mon – Sat</span>
+                                <span class="font-semibold text-emerald-300">9:00 am – 5:00 pm</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 rounded-xl bg-obsidian/70 border border-slate-800">
+                                <span class="text-slate-300">Sunday</span>
+                                <span class="font-semibold text-rose-400">CLOSED</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ======================================================= -->
+        <!-- FOOTER WITH SECP BADGE & LEGAL POLICY MODALS            -->
+        <!-- ======================================================= -->
+        <footer class="mt-auto border-t border-slate-800/90 bg-obsidian/90 backdrop-blur-xl">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10">
+                    <!-- Brand Summary & SECP Regulatory Badge -->
+                    <div class="space-y-5">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyanElectric to-royal p-[1px]">
+                                <div class="w-full h-full rounded-[11px] bg-[#1d1a14] flex items-center justify-center border border-amber-500/30">
+                                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="#f59e0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z"></path>
+                                        <path d="M12 12L4 7.5"></path>
+                                        <path d="M12 12L20 7.5"></path>
+                                        <path d="M12 12V21"></path>
+                                        <path d="M12 12V3"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="font-display font-bold text-lg text-white">MICROTECH<span class="text-cyanElectric">365</span></div>
+                                <div class="text-[10px] uppercase tracking-widest text-slate-400">IT &amp; Enterprise Solutions</div>
+                            </div>
+                        </div>
+                        <p class="text-xs text-slate-400 leading-relaxed">
+                            Next-gen enterprise infrastructure, Cloud Architecture, Dynamics 365 engineering, and proactive cybersecurity management.
+                        </p>
+
+                        <!-- Custom Inline SVG SECP Registered Badge -->
+                        <div class="inline-flex items-center gap-3 p-3 rounded-2xl bg-slateDeep border border-emerald-500/25 shadow-lg">
+                            <svg class="w-10 h-10 shrink-0" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                                <circle cx="24" cy="24" r="22" stroke="#10B981" stroke-width="2" fill="#064E3B" fill-opacity="0.25"/>
+                                <path d="M24 9L35 14V23.5C35 30.8 30.2 37.3 24 39.5C17.8 37.3 13 30.8 13 23.5V14L24 9Z" stroke="#34D399" stroke-width="2" fill="#065F46" fill-opacity="0.35"/>
+                                <path d="M19 24L22.5 27.5L29.5 20.5" stroke="#6EE7B7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                            </svg>
+                            <div class="text-[11px] leading-snug">
+                                <div class="font-semibold text-emerald-300">SECP Registered</div>
+                                <div class="text-slate-400">Registered with SECP (Securities and Exchange Commission of Pakistan)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Navigation Links -->
+                    <div>
+                        <h4 class="font-display font-bold text-sm uppercase tracking-wider text-white mb-4">Navigation</h4>
+                        <ul class="space-y-2.5 text-sm text-slate-400">
+                            <li><a href="#why" class="hover:text-cyanElectric transition-colors">Why Partner With Us</a></li>
+                            <li><a href="#about" class="hover:text-cyanElectric transition-colors">About Microtech365</a></li>
+                            <li><a href="#value" class="hover:text-cyanElectric transition-colors">Value Optimization</a></li>
+                            <li><a href="#services" class="hover:text-cyanElectric transition-colors">IT &amp; Enterprise Services</a></li>
+                            <li><a href="#helpdesk" class="hover:text-cyanElectric transition-colors">Helpdesk &amp; Support</a></li>
+                            <li><a href="#contact" class="hover:text-cyanElectric transition-colors">Contact Us</a></li>
+                        </ul>
+                    </div>
+
+                    <!-- Legal Policies (Interactive Modals) -->
+                    <div>
+                        <h4 class="font-display font-bold text-sm uppercase tracking-wider text-white mb-4">Legal Policies</h4>
+                        <ul class="space-y-2.5 text-sm text-slate-400">
+                            <li><button type="button" onclick="openModal('privacy')" class="hover:text-cyanElectric transition-colors cursor-pointer">Privacy Policy</button></li>
+                            <li><button type="button" onclick="openModal('terms')" class="hover:text-cyanElectric transition-colors cursor-pointer">Terms of Service</button></li>
+                            <li><button type="button" onclick="openModal('cookies')" class="hover:text-cyanElectric transition-colors cursor-pointer">Cookie Policy</button></li>
+                        </ul>
+                        <p class="text-[11px] text-slate-500 mt-4">Effective Date: October 2026</p>
+                    </div>
+
+                    <!-- Locations & Direct Email -->
+                    <div>
+                        <h4 class="font-display font-bold text-sm uppercase tracking-wider text-white mb-4">Locations &amp; Contact</h4>
+                        <div class="space-y-3 text-sm text-slate-400">
+                            <div class="flex items-start gap-2.5">
+                                <i data-lucide="map-pin" class="w-4 h-4 text-cobalt shrink-0 mt-0.5"></i>
+                                <span>Paducah, KY, USA (US HQ)</span>
+                            </div>
+                            <div class="flex items-start gap-2.5">
+                                <i data-lucide="map-pin" class="w-4 h-4 text-cyanElectric shrink-0 mt-0.5"></i>
+                                <span>Islamabad, Pakistan</span>
+                            </div>
+                            <div class="flex items-start gap-2.5">
+                                <i data-lucide="mail" class="w-4 h-4 text-cyanElectric shrink-0 mt-0.5"></i>
+                                <a href="mailto:microtech365official@outlook.com" class="hover:text-cyanElectric transition-colors break-all">microtech365official@outlook.com</a>
+                            </div>
+                            <div class="flex items-start gap-2.5">
+                                <i data-lucide="clock" class="w-4 h-4 text-slate-400 shrink-0 mt-0.5"></i>
+                                <span>Mon – Sat: 9:00 am – 5:00 pm<br><span class="text-rose-400">Sun: CLOSED</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mt-12 pt-6 border-t border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
+                    <div>© 2026 Microtech365. All Rights Reserved.</div>
+                    <div>Paducah, KY, USA &bull; Islamabad, Pakistan</div>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- LEGAL POLICY MODAL DRAWER                               -->
+    <!-- ======================================================= -->
+    <div id="legal-modal" class="fixed inset-0 z-[70] hidden items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="absolute inset-0 bg-obsidian/85 backdrop-blur-md" onclick="closeModal()"></div>
+        <div class="relative w-full max-w-2xl max-h-[85vh] overflow-y-auto glass-card rounded-3xl p-6 sm:p-8 border-cyanElectric/30 shadow-2xl">
+            <div class="flex items-start justify-between gap-4 mb-4 pb-4 border-b border-slate-800">
+                <div>
+                    <h3 id="modal-title" class="font-display font-bold text-2xl text-white">Policy</h3>
+                    <p class="text-xs text-cyanElectric mt-1">Effective Date: October 2026</p>
+                </div>
+                <button type="button" onclick="closeModal()" aria-label="Close modal" class="p-2 rounded-xl bg-slate-800 text-slate-300 hover:text-white cursor-pointer">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div id="modal-body" class="space-y-4 text-sm text-slate-300 leading-relaxed"></div>
+            <div class="mt-6 pt-4 border-t border-slate-800 flex justify-end">
+                <button type="button" onclick="closeModal()" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-cyanCore to-royal text-white font-semibold text-sm cursor-pointer">
+                    Close
+                </button>
             </div>
         </div>
-    </footer>
+    </div>
 
-    <!-- INTERACTIVE PAGE SWITCHING SCRIPT -->
+    <!-- ======================================================= -->
+    <!-- TOAST NOTIFICATION (FOR ONE-CLICK COPY)                 -->
+    <!-- ======================================================= -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[80] pointer-events-none opacity-0 translate-y-4 transition-all duration-300">
+        <div class="flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-slateDeep/95 border border-cyanElectric/40 shadow-2xl shadow-cyanCore/20 text-sm font-medium text-white">
+            <i data-lucide="check-circle-2" class="w-4 h-4 text-cyanElectric"></i>
+            <span id="toast-message">Copied to clipboard!</span>
+        </div>
+    </div>
+
+    <!-- ======================================================= -->
+    <!-- JAVASCRIPT: THREE.JS, CLOCKS, TILT, TABS, MODALS        -->
+    <!-- ======================================================= -->
     <script>
-        function switchPage(pageId) {
-            const pages = document.querySelectorAll('.page-content');
-            pages.forEach(page => page.classList.add('hidden'));
+        // Initialize Lucide Icons
+        lucide.createIcons();
 
-            const targetPage = document.getElementById('page-' + pageId);
-            if (targetPage) targetPage.classList.remove('hidden');
+        // ---------------------------------------------------------
+        // 1. ONE-CLICK CLIPBOARD COPY WITH TOAST (iframe-safe)
+        // ---------------------------------------------------------
+        const PRIMARY_EMAIL = 'microtech365official@outlook.com';
+        let toastTimer = null;
 
-            const navButtons = document.querySelectorAll('.nav-btn');
-            navButtons.forEach(btn => {
-                btn.classList.remove('text-brand-500', 'bg-brand-500/10', 'border', 'border-brand-500/20');
-                btn.classList.add('text-gray-300');
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            const label = document.getElementById('toast-message');
+            label.textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            toast.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-4');
+                toast.classList.remove('opacity-100', 'translate-y-0');
+            }, 2600);
+        }
+
+        function copyEmail() {
+            const temp = document.createElement('textarea');
+            temp.value = PRIMARY_EMAIL;
+            temp.setAttribute('readonly', '');
+            temp.style.position = 'fixed';
+            temp.style.left = '-9999px';
+            document.body.appendChild(temp);
+            temp.select();
+            try {
+                document.execCommand('copy');
+                showToast('Copied: ' + PRIMARY_EMAIL);
+            } catch (err) {
+                showToast('Email: ' + PRIMARY_EMAIL);
+            }
+            document.body.removeChild(temp);
+        }
+
+        // ---------------------------------------------------------
+        // 2. LIVE DUAL-TIMEZONE CLOCKS (PADUCAH, KY & ISLAMABAD, PK)
+        // ---------------------------------------------------------
+        function updateClocks() {
+            const now = new Date();
+            const zones = [
+                { tz: 'America/Chicago', clockId: 'clock-ky', badgeId: 'badge-ky', dotId: 'status-dot-ky' },
+                { tz: 'Asia/Karachi', clockId: 'clock-pk', badgeId: 'badge-pk', dotId: 'status-dot-pk' }
+            ];
+
+            zones.forEach(({ tz, clockId, badgeId, dotId }) => {
+                const timeStr = now.toLocaleTimeString('en-US', {
+                    timeZone: tz,
+                    hour: '2-digit',
+                    minute: '2-digit',
+                    second: '2-digit',
+                    hour12: true
+                });
+                const dayStr = now.toLocaleDateString('en-US', { timeZone: tz, weekday: 'short' });
+                const hour24 = parseInt(now.toLocaleTimeString('en-US', { timeZone: tz, hour12: false, hour: '2-digit' }), 10);
+                const isOpen = dayStr !== 'Sun' && hour24 >= 9 && hour24 < 17;
+
+                const clockEl = document.getElementById(clockId);
+                const badgeEl = document.getElementById(badgeId);
+                const dotEl = document.getElementById(dotId);
+
+                if (clockEl) clockEl.textContent = timeStr;
+                if (badgeEl && dotEl) {
+                    if (isOpen) {
+                        badgeEl.textContent = 'OPERATIONAL';
+                        badgeEl.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+                        dotEl.className = 'inline-block w-2 h-2 rounded-full bg-emerald-400 animate-pulse';
+                    } else {
+                        badgeEl.textContent = 'CLOSED';
+                        badgeEl.className = 'px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-rose-500/15 text-rose-300 border border-rose-500/30';
+                        dotEl.className = 'inline-block w-2 h-2 rounded-full bg-rose-400';
+                    }
+                }
+            });
+        }
+        updateClocks();
+        setInterval(updateClocks, 1000);
+
+        // ---------------------------------------------------------
+        // 3. MOBILE DRAWER NAVIGATION
+        // ---------------------------------------------------------
+        const mobileDrawer = document.getElementById('mobile-drawer');
+        const openMenuBtn = document.getElementById('mobile-menu-btn');
+        const closeMenuBtn = document.getElementById('mobile-close-btn');
+        const mobileBackdrop = document.getElementById('mobile-backdrop');
+
+        function toggleDrawer(open) {
+            mobileDrawer.classList.toggle('hidden', !open);
+        }
+        openMenuBtn.addEventListener('click', () => toggleDrawer(true));
+        closeMenuBtn.addEventListener('click', () => toggleDrawer(false));
+        mobileBackdrop.addEventListener('click', () => toggleDrawer(false));
+        document.querySelectorAll('.mobile-nav-link').forEach(link => {
+            link.addEventListener('click', () => toggleDrawer(false));
+        });
+
+        // ---------------------------------------------------------
+        // 4. INTERACTIVE SERVICE FILTER TABS
+        // ---------------------------------------------------------
+        const filterButtons = document.querySelectorAll('.service-tab');
+        const serviceCards = document.querySelectorAll('.service-card');
+
+        filterButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const filter = btn.dataset.filter;
+                filterButtons.forEach(b => {
+                    b.className = 'service-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-slateDeep/80 border border-slate-800 text-slate-300 hover:border-cyanElectric/40 hover:text-white cursor-pointer';
+                });
+                btn.className = 'service-tab active-tab px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all bg-gradient-to-r from-cyanCore to-royal text-white shadow-lg shadow-cyanCore/20 cursor-pointer';
+
+                serviceCards.forEach(card => {
+                    if (filter === 'all' || card.dataset.category === filter) {
+                        card.style.display = 'flex';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+        });
+
+        // ---------------------------------------------------------
+        // 5. ACCORDION FAQ
+        // ---------------------------------------------------------
+        document.querySelectorAll('.accordion-trigger').forEach(trigger => {
+            trigger.addEventListener('click', () => {
+                const item = trigger.closest('.accordion-item');
+                const isOpen = item.classList.contains('open');
+                document.querySelectorAll('.accordion-item').forEach(el => el.classList.remove('open'));
+                if (!isOpen) item.classList.add('open');
+            });
+        });
+
+        // ---------------------------------------------------------
+        // 6. LEGAL POLICY MODALS
+        // ---------------------------------------------------------
+        const legalPolicies = {
+            privacy: {
+                title: 'Privacy Policy',
+                html: `
+                    <p>Microtech365 ("we," "our," or "us") respects your privacy and is committed to protecting the information you share with us when communicating via email at <strong>microtech365official@outlook.com</strong> or visiting microtech365.com.</p>
+                    <h4 class="font-semibold text-white pt-2">1. Information We Collect</h4>
+                    <p>Because our website contains zero data-collection forms, we only process information you voluntarily send to us via direct email communication (such as your name, email address, company details, and technical support context).</p>
+                    <h4 class="font-semibold text-white pt-2">2. How We Use Information</h4>
+                    <p>Information is used solely to deliver IT &amp; Enterprise Solutions, respond to helpdesk tickets, fulfill contractual scopes, and maintain security compliance across our Paducah, KY, USA and Islamabad, Pakistan operations.</p>
+                    <h4 class="font-semibold text-white pt-2">3. Security &amp; Retention</h4>
+                    <p>We apply zero-trust access principles and retain correspondence strictly as long as required for operational support and legal obligations.</p>
+                `
+            },
+            terms: {
+                title: 'Terms of Service',
+                html: `
+                    <p>By accessing microtech365.com or engaging Microtech365 services, you agree to the following terms governing our IT &amp; Enterprise Solutions.</p>
+                    <h4 class="font-semibold text-white pt-2">1. Service Scope</h4>
+                    <p>All Microsoft 365, Dynamics 365, Cybersecurity, Network Scripting, Print Optimization, and Helpdesk engagements are governed by written scope confirmations exchanged via email.</p>
+                    <h4 class="font-semibold text-white pt-2">2. Operating Hours</h4>
+                    <p>Standard support operates Monday through Saturday, 9:00 am – 5:00 pm (Sunday: CLOSED), across Paducah, KY, USA and Islamabad, Pakistan.</p>
+                    <h4 class="font-semibold text-white pt-2">3. Regulatory Standing</h4>
+                    <p>Microtech365 is registered with the Securities and Exchange Commission of Pakistan (SECP) and operates in compliance with applicable technology and data governance standards.</p>
+                `
+            },
+            cookies: {
+                title: 'Cookie Policy',
+                html: `
+                    <p>Microtech365 prioritizes a lean, privacy-first web experience without invasive third-party advertising trackers.</p>
+                    <h4 class="font-semibold text-white pt-2">1. Minimal Essential Storage</h4>
+                    <p>We do not deploy behavioral advertising cookies or cross-site tracking pixels on microtech365.com.</p>
+                    <h4 class="font-semibold text-white pt-2">2. Third-Party Libraries</h4>
+                    <p>CDN-delivered assets (such as fonts, icons, and WebGL rendering libraries) are loaded strictly to power the interactive 3D user interface and visual presentation.</p>
+                `
+            }
+        };
+
+        function openModal(key) {
+            const data = legalPolicies[key];
+            if (!data) return;
+            document.getElementById('modal-title').textContent = data.title;
+            document.getElementById('modal-body').innerHTML = data.html;
+            const modal = document.getElementById('legal-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+        function closeModal() {
+            const modal = document.getElementById('legal-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') closeModal();
+        });
+
+        // ---------------------------------------------------------
+        // 7. 3D TILT GLASSMORPHIC CARDS WITH SPECULAR SHEEN
+        // ---------------------------------------------------------
+        if (window.matchMedia('(pointer: fine)').matches) {
+            document.querySelectorAll('.tilt-card').forEach(card => {
+                card.addEventListener('mousemove', (e) => {
+                    const rect = card.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    const y = e.clientY - rect.top;
+                    const centerX = rect.width / 2;
+                    const centerY = rect.height / 2;
+                    const rotateX = ((y - centerY) / centerY) * -6;
+                    const rotateY = ((x - centerX) / centerX) * 6;
+
+                    card.style.setProperty('--mouse-x', `${x}px`);
+                    card.style.setProperty('--mouse-y', `${y}px`);
+                    card.style.transform = `perspective(1000px) rotateX(${rotateX}deg) rotateY(${rotateY}deg) scale3d(1.015, 1.015, 1.015)`;
+                });
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
+                });
+            });
+        }
+
+        // ---------------------------------------------------------
+        // 8. SCROLL REVEAL & ANIMATED TELEMETRY COUNTERS
+        // ---------------------------------------------------------
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                }
+            });
+        }, { threshold: 0.12 });
+
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        let countersStarted = false;
+        const counterObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting && !countersStarted) {
+                    countersStarted = true;
+                    document.querySelectorAll('.counter').forEach(counter => {
+                        const target = parseFloat(counter.dataset.target);
+                        const decimals = parseInt(counter.dataset.decimals || '0', 10);
+                        const duration = 1500;
+                        const start = performance.now();
+
+                        function tick(now) {
+                            const progress = Math.min((now - start) / duration, 1);
+                            const eased = 1 - Math.pow(1 - progress, 3);
+                            counter.textContent = (target * eased).toFixed(decimals);
+                            if (progress < 1) requestAnimationFrame(tick);
+                        }
+                        requestAnimationFrame(tick);
+                    });
+                }
+            });
+        }, { threshold: 0.3 });
+
+        const firstCounter = document.querySelector('.counter');
+        if (firstCounter) counterObserver.observe(firstCounter);
+
+        // ---------------------------------------------------------
+        // 9. THREE.JS SCENE A: FULL-SCREEN CYBER-MESH BACKGROUND
+        // ---------------------------------------------------------
+        function initBackground3D() {
+            const canvas = document.getElementById('bg-canvas');
+            const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.8));
+            renderer.setSize(window.innerWidth, window.innerHeight);
+
+            const scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0x020617, 0.028);
+
+            const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 100);
+            camera.position.set(0, 6, 18);
+
+            // Wireframe flowing cyber-terrain
+            const planeGeo = new THREE.PlaneGeometry(60, 42, 42, 28);
+            planeGeo.rotateX(-Math.PI / 2.2);
+            const planeMat = new THREE.MeshBasicMaterial({
+                color: 0xf59e0b,
+                wireframe: true,
+                transparent: true,
+                opacity: 0.13
+            });
+            const terrain = new THREE.Mesh(planeGeo, planeMat);
+            terrain.position.y = -4.5;
+            scene.add(terrain);
+
+            // Floating orbital glowing particles
+            const particleCount = 140;
+            const pGeo = new THREE.BufferGeometry();
+            const positions = new Float32Array(particleCount * 3);
+            for (let i = 0; i < particleCount; i++) {
+                positions[i * 3] = (Math.random() - 0.5) * 44;
+                positions[i * 3 + 1] = (Math.random() - 0.2) * 20;
+                positions[i * 3 + 2] = (Math.random() - 0.5) * 32;
+            }
+            pGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+            const pMat = new THREE.PointsMaterial({
+                color: 0xfbbf24,
+                size: 0.18,
+                transparent: true,
+                opacity: 0.65
+            });
+            const particles = new THREE.Points(pGeo, pMat);
+            scene.add(particles);
+
+            let mouseX = 0, mouseY = 0;
+            window.addEventListener('mousemove', (e) => {
+                mouseX = (e.clientX / window.innerWidth - 0.5) * 2;
+                mouseY = (e.clientY / window.innerHeight - 0.5) * 2;
             });
 
-            const activeNavBtn = document.getElementById('nav-' + pageId);
-            if (activeNavBtn) {
-                activeNavBtn.classList.remove('text-gray-300');
-                activeNavBtn.classList.add('text-brand-500', 'bg-brand-500/10', 'border', 'border-brand-500/20');
-            }
+            window.addEventListener('resize', () => {
+                camera.aspect = window.innerWidth / window.innerHeight;
+                camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
+            });
 
-            window.scrollTo({ top: 0, behavior: 'smooth' });
+            const baseY = Array.from(planeGeo.attributes.position.array);
+            const clock = new THREE.Clock();
+
+            function animate() {
+                requestAnimationFrame(animate);
+                const t = clock.getElapsedTime();
+                const pos = planeGeo.attributes.position.array;
+
+                for (let i = 0; i < pos.length; i += 3) {
+                    const x = baseY[i];
+                    const z = baseY[i + 2];
+                    pos[i + 1] = baseY[i + 1] + Math.sin(x * 0.25 + t * 0.9) * 0.55 + Math.cos(z * 0.25 + t * 0.7) * 0.55;
+                }
+                planeGeo.attributes.position.needsUpdate = true;
+
+                particles.rotation.y = t * 0.035;
+                camera.position.x += (mouseX * 1.8 - camera.position.x) * 0.03;
+                camera.position.y += (6 - mouseY * 1.2 - window.scrollY * 0.002 - camera.position.y) * 0.04;
+                camera.lookAt(0, -1, 0);
+
+                renderer.render(scene, camera);
+            }
+            animate();
         }
 
-        function toggleMobileMenu() {
-            const mobileMenu = document.getElementById('mobile-menu');
-            const menuIcon = document.getElementById('menu-icon');
+        // ---------------------------------------------------------
+        // 10. THREE.JS SCENE B: INTERACTIVE HERO 3D GYROSCOPE CORE
+        // ---------------------------------------------------------
+        function initHeroCore3D() {
+            const canvas = document.getElementById('hero-3d-canvas');
+            const container = canvas.parentElement;
+            const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
 
-            if (mobileMenu.classList.contains('hidden')) {
-                mobileMenu.classList.remove('hidden');
-                menuIcon.classList.remove('fa-bars');
-                menuIcon.classList.add('fa-xmark');
-            } else {
-                mobileMenu.classList.add('hidden');
-                menuIcon.classList.remove('fa-xmark');
-                menuIcon.classList.add('fa-bars');
+            function resize() {
+                const w = container.clientWidth;
+                const h = container.clientHeight;
+                renderer.setSize(w, h, false);
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
             }
+
+            const scene = new THREE.Scene();
+            const camera = new THREE.PerspectiveCamera(45, 1, 0.1, 100);
+            camera.position.z = 8.2;
+
+            // Lights
+            scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+            const keyLight = new THREE.PointLight(0xf59e0b, 2.5, 25);
+            keyLight.position.set(5, 5, 6);
+            scene.add(keyLight);
+            const rimLight = new THREE.PointLight(0xd97706, 2.2, 25);
+            rimLight.position.set(-5, -4, 4);
+            scene.add(rimLight);
+
+            const group = new THREE.Group();
+            scene.add(group);
+
+            // Inner glowing Icosahedron Core
+            const coreGeo = new THREE.IcosahedronGeometry(1.15, 0);
+            const coreMat = new THREE.MeshStandardMaterial({
+                color: 0xf59e0b,
+                emissive: 0xd97706,
+                emissiveIntensity: 0.45,
+                metalness: 0.7,
+                roughness: 0.2,
+                wireframe: false
+            });
+            const core = new THREE.Mesh(coreGeo, coreMat);
+            group.add(core);
+
+            const coreWire = new THREE.Mesh(
+                new THREE.IcosahedronGeometry(1.38, 1),
+                new THREE.MeshBasicMaterial({ color: 0xfbbf24, wireframe: true, transparent: true, opacity: 0.35 })
+            );
+            group.add(coreWire);
+
+            // Three Nested Gyroscope Torus Rings
+            const ring1 = new THREE.Mesh(
+                new THREE.TorusGeometry(2.05, 0.045, 16, 100),
+                new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xf59e0b, emissiveIntensity: 0.35, metalness: 0.8, roughness: 0.2 })
+            );
+            const ring2 = new THREE.Mesh(
+                new THREE.TorusGeometry(2.55, 0.035, 16, 100),
+                new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xd97706, emissiveIntensity: 0.4, metalness: 0.8, roughness: 0.2 })
+            );
+            ring2.rotation.x = Math.PI / 2.2;
+            const ring3 = new THREE.Mesh(
+                new THREE.TorusGeometry(3.0, 0.025, 16, 100),
+                new THREE.MeshBasicMaterial({ color: 0xd97706, transparent: true, opacity: 0.5 })
+            );
+            ring3.rotation.y = Math.PI / 3;
+            group.add(ring1, ring2, ring3);
+
+            // Helper: Create high-DPI 256x256 circular glowing badge Sprite for each service product
+            function createServiceIconSprite(type) {
+                const size = 256;
+                const c = document.createElement('canvas');
+                c.width = size;
+                c.height = size;
+                const ctx = c.getContext('2d');
+                const cx = size / 2;
+                const cy = size / 2;
+
+                // Subtle outer amber aura glow
+                const glow = ctx.createRadialGradient(cx, cy, 70, cx, cy, 122);
+                glow.addColorStop(0, 'rgba(245, 158, 11, 0.35)');
+                glow.addColorStop(1, 'rgba(245, 158, 11, 0)');
+                ctx.fillStyle = glow;
+                ctx.beginPath();
+                ctx.arc(cx, cy, 122, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Dark-slate translucent circular badge (#0B1120)
+                ctx.save();
+                ctx.beginPath();
+                ctx.arc(cx, cy, 86, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(11, 17, 32, 0.90)';
+                ctx.fill();
+                ctx.lineWidth = 7;
+                ctx.strokeStyle = '#f59e0b';
+                ctx.stroke();
+                ctx.restore();
+
+                // Draw crisp vector icon inside badge
+                ctx.save();
+                ctx.strokeStyle = '#fbbf24';
+                ctx.fillStyle = '#ffffff';
+                ctx.lineWidth = 9;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+
+                if (type === 'm365') {
+                    // Microsoft 365 Solutions: Cloud icon
+                    ctx.beginPath();
+                    ctx.moveTo(86, 154);
+                    ctx.lineTo(170, 154);
+                    ctx.arc(170, 134, 20, Math.PI / 2, -Math.PI / 2, true);
+                    ctx.arc(146, 108, 28, 0, Math.PI * 1.15, true);
+                    ctx.arc(100, 122, 22, -Math.PI * 0.6, Math.PI / 2, true);
+                    ctx.closePath();
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.stroke();
+                } else if (type === 'dynamics') {
+                    // Dynamics 365 Engineering: Database / layers icon
+                    ctx.strokeStyle = '#fbbf24';
+                    // Top ellipse
+                    ctx.beginPath();
+                    ctx.ellipse(cx, 96, 40, 16, 0, 0, Math.PI * 2);
+                    ctx.stroke();
+                    // Middle arc
+                    ctx.beginPath();
+                    ctx.moveTo(88, 96);
+                    ctx.lineTo(88, 128);
+                    ctx.ellipse(cx, 128, 40, 16, 0, Math.PI, 0, true);
+                    ctx.lineTo(168, 96);
+                    ctx.stroke();
+                    // Bottom arc
+                    ctx.beginPath();
+                    ctx.moveTo(88, 128);
+                    ctx.lineTo(88, 160);
+                    ctx.ellipse(cx, 160, 40, 16, 0, Math.PI, 0, true);
+                    ctx.lineTo(168, 128);
+                    ctx.stroke();
+                } else if (type === 'security') {
+                    // Cybersecurity & Forensics: Shield + checkmark
+                    ctx.beginPath();
+                    ctx.moveTo(cx, 78);
+                    ctx.lineTo(170, 98);
+                    ctx.lineTo(170, 132);
+                    ctx.quadraticCurveTo(170, 166, cx, 182);
+                    ctx.quadraticCurveTo(86, 166, 86, 132);
+                    ctx.lineTo(86, 98);
+                    ctx.closePath();
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.stroke();
+                    ctx.beginPath();
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.moveTo(108, 130);
+                    ctx.lineTo(123, 146);
+                    ctx.lineTo(150, 114);
+                    ctx.stroke();
+                } else if (type === 'network') {
+                    // Network & Scripting: Terminal prompt (>_)
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.strokeRect(82, 88, 92, 80);
+                    ctx.beginPath();
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.moveTo(102, 112);
+                    ctx.lineTo(122, 128);
+                    ctx.lineTo(102, 144);
+                    ctx.moveTo(132, 144);
+                    ctx.lineTo(156, 144);
+                    ctx.stroke();
+                } else if (type === 'print') {
+                    // Print & Output Optimization: Printer icon
+                    ctx.strokeStyle = '#fbbf24';
+                    // Top paper
+                    ctx.strokeRect(102, 82, 52, 26);
+                    // Body
+                    ctx.strokeRect(80, 108, 96, 44);
+                    // Output tray paper
+                    ctx.fillStyle = '#0B1120';
+                    ctx.fillRect(100, 136, 56, 36);
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.strokeRect(100, 136, 56, 36);
+                    // Status LED
+                    ctx.fillStyle = '#fbbf24';
+                    ctx.beginPath();
+                    ctx.arc(160, 122, 5, 0, Math.PI * 2);
+                    ctx.fill();
+                } else if (type === 'email') {
+                    // Dedicated Email Support: Envelope / mail icon
+                    ctx.strokeStyle = '#fbbf24';
+                    ctx.strokeRect(80, 96, 96, 66);
+                    ctx.beginPath();
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.moveTo(82, 98);
+                    ctx.lineTo(cx, 134);
+                    ctx.lineTo(174, 98);
+                    ctx.stroke();
+                }
+                ctx.restore();
+
+                const texture = new THREE.CanvasTexture(c);
+                texture.needsUpdate = true;
+                const mat = new THREE.SpriteMaterial({
+                    map: texture,
+                    transparent: true,
+                    depthWrite: false
+                });
+                const sprite = new THREE.Sprite(mat);
+                sprite.scale.set(0.68, 0.68, 1);
+                return sprite;
+            }
+
+            // Orbiting Service Product Icon Badges
+            const serviceIcons = ['m365', 'dynamics', 'security', 'network', 'print', 'email'];
+            const sats = [];
+            for (let i = 0; i < serviceIcons.length; i++) {
+                const sat = createServiceIconSprite(serviceIcons[i]);
+                const radius = i % 2 === 0 ? 2.55 : 2.05;
+                sat.userData = { radius, speed: 0.6 + i * 0.14, offset: (i * Math.PI) / 3, tilt: i % 2 === 0 ? 0.8 : -0.6 };
+                group.add(sat);
+                sats.push(sat);
+            }
+
+            // Interactive Drag Controls
+            let isDragging = false;
+            let prevX = 0, prevY = 0;
+            let targetRotX = 0.2, targetRotY = 0;
+
+            canvas.addEventListener('pointerdown', (e) => {
+                isDragging = true;
+                prevX = e.clientX;
+                prevY = e.clientY;
+            });
+            window.addEventListener('pointerup', () => isDragging = false);
+            window.addEventListener('pointermove', (e) => {
+                if (!isDragging) return;
+                const dx = e.clientX - prevX;
+                const dy = e.clientY - prevY;
+                targetRotY += dx * 0.008;
+                targetRotX += dy * 0.008;
+                prevX = e.clientX;
+                prevY = e.clientY;
+            });
+
+            window.addEventListener('resize', resize);
+            resize();
+
+            const clock = new THREE.Clock();
+            function animateCore() {
+                requestAnimationFrame(animateCore);
+                const t = clock.getElapsedTime();
+
+                core.rotation.y = t * 0.55;
+                core.rotation.x = t * 0.35;
+                coreWire.rotation.y = -t * 0.25;
+
+                ring1.rotation.z = t * 0.45;
+                ring1.rotation.x = Math.sin(t * 0.3) * 0.45;
+                ring2.rotation.y = -t * 0.38;
+                ring3.rotation.z = -t * 0.2;
+                ring3.rotation.x = t * 0.22;
+
+                sats.forEach(sat => {
+                    const { radius, speed, offset, tilt } = sat.userData;
+                    const angle = t * speed + offset;
+                    sat.position.x = Math.cos(angle) * radius;
+                    sat.position.y = Math.sin(angle) * radius * Math.sin(tilt);
+                    sat.position.z = Math.sin(angle) * radius * Math.cos(tilt);
+                });
+
+                if (!isDragging) targetRotY += 0.003;
+                group.rotation.y += (targetRotY - group.rotation.y) * 0.06;
+                group.rotation.x += (targetRotX - group.rotation.x) * 0.06;
+
+                renderer.render(scene, camera);
+            }
+            animateCore();
         }
+
+        // Launch Three.js scenes safely on window load
+        window.addEventListener('load', () => {
+            try {
+                initBackground3D();
+                initHeroCore3D();
+            } catch (e) {
+                console.warn('WebGL initialization skipped:', e);
+            }
+        });
     </script>
 </body>
 </html>
